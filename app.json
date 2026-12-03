@@ -1,17 +1,21 @@
 {
   "expo": {
-    "name": "go-well",
+    "name": "Gowell",
     "slug": "go-well",
-    "version": "1.0.0",
+    "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "scheme": "gowell",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "best.gowell.app"
     },
     "android": {
+      "package": "best.gowell.app",
+      "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FF9500",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -20,6 +24,16 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "extra": {
+      "apiBase": "https://staging.gowell.best",
+      "eas": {
+        "projectId": "7c0bd30c-0ba3-4b3e-886f-9afb2c286b4c"
+      }
+    },
+    "plugins": [
+      "expo-secure-store"
+    ],
+    "owner": "go-well"
   }
 }

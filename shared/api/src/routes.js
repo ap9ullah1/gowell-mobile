@@ -1,0 +1,25 @@
+/** Every member-facing route, once: method, path, and the schema of a successful answer.
+ *  The client (client.js) is built from this table and the backend contract test calls every row against a real server, so the two cannot drift.
+ *  `:name` in a path is filled from `params`. All paths are under /api/v1. */
+import * as S from "./schemas.js";
+
+export const ROUTES = {
+  config:         { method: "GET",  path: "/api/v1/config",                response: S.ConfigResponse },
+  session:        { method: "GET",  path: "/api/v1/session",               response: S.SessionResponse },
+  signup:         { method: "POST", path: "/api/v1/auth/signup",           response: S.OkResponse.passthrough() },
+  verify:         { method: "POST", path: "/api/v1/auth/verify",           response: S.VerifyResponse },
+  login:          { method: "POST", path: "/api/v1/auth/login",            response: S.LoginResponse },
+  logout:         { method: "POST", path: "/api/v1/auth/logout",           response: S.OkResponse },
+  me:             { method: "GET",  path: "/api/v1/me",                    response: S.MeResponse },
+  gyms:           { method: "GET",  path: "/api/v1/gyms",                  response: S.GymsResponse },
+  gymDays:        { method: "GET",  path: "/api/v1/gyms/:id/days",         response: S.GymDaysResponse },
+  book:           { method: "POST", path: "/api/v1/bookings",              response: S.BookResponse },
+  booking:        { method: "GET",  path: "/api/v1/bookings/:id",          response: S.BookingResponse },
+  bookingCode:    { method: "GET",  path: "/api/v1/bookings/:id/code",     response: S.BookingCodeResponse },
+  cancelBooking:  { method: "POST", path: "/api/v1/bookings/:id/cancel",   response: S.CancelResponse },
+  topup:          { method: "POST", path: "/api/v1/wallet/topup",          response: S.TopupResponse },
+  payment:        { method: "GET",  path: "/api/v1/payments/:id",          response: S.PaymentResponse },
+  bundles:        { method: "GET",  path: "/api/v1/bundles",               response: S.BundlesResponse },
+  buyBundle:      { method: "POST", path: "/api/v1/bundles/:id/buy",       response: S.BuyResponse },
+  readNotifs:     { method: "POST", path: "/api/v1/notifications/read",    response: S.OkResponse },
+};

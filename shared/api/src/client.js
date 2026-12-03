@@ -1,0 +1,52 @@
+import { ROUTES } from "./routes.js";
+import { ErrorBody } from "./schemas.js";
+import { isKnownError } from "../../core/src/errors.js";
+
+/** An error answer from the server: `code` is the key into the error catalogue / the `err_<code>` message. */
+export class ApiError extends Error {
+  constructor(status, code, body = {}) { super(code); this.name = "ApiError"; this.status = status; this.code = code; this.body = body; this.known = isKnownError(code, status); }
+}
+/** The server answered 2xx but not in the shape the contract promises. Only thrown when `validate` is on. */
+export class ContractError extends Error {
+  constructor(route, issues) { super(`${route} answered outside the contract: ${issues}`); this.name = "ContractError"; this.route = route; this.issues = issues; }
+}
+
+/** createClient({ baseUrl, token, fetch, validate, onToken })
+ *   - web: leave `token` empty; the browser keeps the HttpOnly cookie (credentials are sent).
+ *   - native: pass `native: true`. login/verify then return `token`; the client keeps it (call `onToken` to persist it in secure storage,
+ *     pass it back as `token` next time) and sends `Authorization: Bearer`.
+ *   - validate: parse every answer against its schema and throw ContractError on a mismatch (on in development and tests). */
+export function createClient({ baseUrl = "", token = "", fetch: f = globalThis.fetch, validate = false, native = false, onToken = () => {} } = {}) {
+  let tok = token;
+  async function call(name, { params = {}, body, query } = {}) {
+    const r = ROUTES[name];
+    if (!r) throw new Error(`unknown route ${name}`);
+    let path = r.path.replace(/:([a-zA-Z]+)/g, (_, k) => encodeURIComponent(String(params[k] ?? "")));
+    if (query) path += "?" + new URLSearchParams(query).toString();
+    const headers = { Accept: "application/json" };
+    if (body !== undefined) headers["Content-Type"] = "application/json";
+    if (native) headers["X-Client"] = "native";
+    if (tok) headers.Authorization = `Bearer ${tok}`;
+    let res;
+    try { res = await f(baseUrl + path, { method: r.method, headers, body: body === undefined ? undefined : JSON.stringify(body), credentials: native ? "omit" : "same-origin" }); }
+    catch { throw new ApiError(0, "network"); }
+    let json = null; try { json = await res.json(); } catch { /* empty or not JSON */ }
+    if (!res.ok) { const e = ErrorBody.safeParse(json); throw new ApiError(res.status, e.success ? e.data.error : "server_error", json || {}); }
+    if (validate) { const p = r.response.safeParse(json); if (!p.success) throw new ContractError(name, p.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")); }
+    if (json && typeof json.token === "string") { tok = json.token; onToken(tok); }
+    if (name === "logout") { tok = ""; onToken(""); }
+    return json;
+  }
+  return {
+    call, get token() { return tok; }, set token(v) { tok = v; },
+    config: () => call("config"), session: () => call("session"),
+    signup: (body) => call("signup", { body }), verify: (body) => call("verify", { body }),
+    login: (body) => call("login", { body }), logout: () => call("logout", { body: {} }),
+    me: () => call("me"), gyms: () => call("gyms"), gymDays: (id) => call("gymDays", { params: { id } }),
+    book: (body) => call("book", { body }), booking: (id) => call("booking", { params: { id } }),
+    bookingCode: (id) => call("bookingCode", { params: { id } }), cancelBooking: (id) => call("cancelBooking", { params: { id }, body: {} }),
+    topup: (body) => call("topup", { body }), payment: (id) => call("payment", { params: { id } }),
+    bundles: () => call("bundles"), buyBundle: (id) => call("buyBundle", { params: { id }, body: {} }),
+    readNotifs: () => call("readNotifs", { body: {} }),
+  };
+}
