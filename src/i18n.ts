@@ -19,12 +19,34 @@ export function t(lang: Lang, key: string, vars: Record<string, unknown> = {}): 
   return s;
 }
 
-/** Localised server error: err_<code> from the same files; the code itself if unlisted. */
+/** A list string (weekday names). */
+export function tList(lang: Lang, key: string): string[] {
+  const raw = dicts[lang][key] ?? dicts.en[key];
+  return Array.isArray(raw) ? raw : [];
+}
+
+/** Localised server error: err_<code> from the same files; the general sentence if unlisted (never a bare code on screen). */
 export function errText(lang: Lang, e: unknown): string {
   const code = (e as { code?: string })?.code;
   if (!code) return t(lang, 'err_network');
   const key = `err_${code}`;
-  return dicts[lang][key] ? t(lang, key, (e as { body?: Record<string, unknown> })?.body ?? {}) : code;
+  return dicts[lang][key]
+    ? t(lang, key, (e as { body?: Record<string, unknown> })?.body ?? {})
+    : t(lang, 'err_server_error');
 }
 
 export const isAr = (lang: Lang) => lang === 'ar';
+
+/**
+ * The language the UI is currently showing, kept here so shared components
+ * can align text by language (English = left, Arabic = right) even while the
+ * process layout direction still reflects the previous language (a direction
+ * change only lands at the next app reload). Set by the app store.
+ */
+let uiLang: Lang = 'ar';
+export function setUiLang(l: Lang) {
+  uiLang = l;
+}
+export function uiDir(): 'rtl' | 'ltr' {
+  return uiLang === 'ar' ? 'rtl' : 'ltr';
+}

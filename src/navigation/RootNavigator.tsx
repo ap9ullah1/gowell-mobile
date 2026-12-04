@@ -1,0 +1,56 @@
+import React from 'react';
+import { createNavigationContainerRef, DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import * as SecureStore from 'expo-secure-store';
+import { C } from '../components';
+import type { RootRoutes } from './types';
+import { linking } from './linking';
+import { TabNavigator } from './TabNavigator';
+import { GymScreen } from '../screens/gym/GymScreen';
+import { BookScreen } from '../screens/book/BookScreen';
+import { BookingDoneScreen } from '../screens/bookings/BookingDoneScreen';
+import { PassScreen } from '../screens/bookings/PassScreen';
+import { TopupScreen } from '../screens/wallet/TopupScreen';
+import { TopupResultScreen } from '../screens/wallet/TopupResultScreen';
+import { PlansScreen } from '../screens/plans/PlansScreen';
+import { NotificationsScreen } from '../screens/notifications/NotificationsScreen';
+import { EditProfileScreen } from '../screens/profile/EditProfileScreen';
+import { CompanyScreen } from '../screens/company/CompanyScreen';
+import { SupportScreen } from '../screens/support/SupportScreen';
+import { TicketScreen } from '../screens/support/TicketScreen';
+
+const navRef = createNavigationContainerRef<RootRoutes>();
+const Stack = createNativeStackNavigator<RootRoutes>();
+
+const navTheme = {
+  ...DefaultTheme,
+  colors: { ...DefaultTheme.colors, primary: C.brand, background: C.bg, card: C.bg, text: C.ink, border: C.line },
+};
+
+/** Signed-in member navigation: tabs, then one screen per route above them. */
+export function RootNavigator() {
+  /* An invitation carried through sign-up opens "Join your company", as the web does after verifying. */
+  const openInvite = async () => {
+    const code = await SecureStore.getItemAsync('pending-invite').catch(() => null);
+    if (code && navRef.isReady()) navRef.navigate('Company', { code });
+  };
+  return (
+    <NavigationContainer ref={navRef} linking={linking} theme={navTheme} onReady={openInvite}>
+      <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
+        <Stack.Screen name="Tabs" component={TabNavigator} />
+        <Stack.Screen name="Gym" component={GymScreen} />
+        <Stack.Screen name="Book" component={BookScreen} />
+        <Stack.Screen name="BookingDone" component={BookingDoneScreen} options={{ gestureEnabled: false }} />
+        <Stack.Screen name="Pass" component={PassScreen} />
+        <Stack.Screen name="Topup" component={TopupScreen} />
+        <Stack.Screen name="TopupResult" component={TopupResultScreen} />
+        <Stack.Screen name="Plans" component={PlansScreen} />
+        <Stack.Screen name="Notifications" component={NotificationsScreen} />
+        <Stack.Screen name="EditProfile" component={EditProfileScreen} />
+        <Stack.Screen name="Company" component={CompanyScreen} />
+        <Stack.Screen name="Support" component={SupportScreen} />
+        <Stack.Screen name="Ticket" component={TicketScreen} />
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}
