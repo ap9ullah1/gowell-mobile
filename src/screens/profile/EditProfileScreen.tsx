@@ -1,90 +1,15 @@
-import React, { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import * as SecureStore from 'expo-secure-store';
-import { Btn, C, Card, Chips, Field, Icon, Screen, Seg, SelectField, T } from '../../components';
-import { Badge, BrushChip, List, ListRow, Section, Sheet, TopBar, useToast } from '../../ui';
-import { raw } from '../../api';
-import { errText, t } from '../../i18n';
-import { useApp } from '../../store';
-import { useNav } from '../../navigation/types';
-import { companyLeft, initials, money, monthYear, nm } from '../../format';
-import { phoneFor, validBirthday, validPassword } from '../../../shared/core/src/validate.js';
-import { GEO_DATA } from '../../../shared/core/src/geo-data.js';
-import { countryOptions, hasRegions, regionOptions } from '../../geo';
-
+import React from 'react';
+import { Btn, C, Chips, Field, Screen, Seg, SelectField, T, TopBar } from '../../design';
+import { t } from '../../i18n';
+import { countryOptions } from '../../geo';
+import { useEditProfile } from '../../features/profile/useEditProfile';
 import { s } from './styles';
-/* ================= My details (web SCREENS["edit-profile"]) ================= */
-const FIELD_MSG: Record<string, string> = { invalid_phone: 'ePhone', invalid_birthday: 'eBday', required: 'required' };
 
+/** My details (web edit-profile). */
 export function EditProfileScreen() {
-  const { lang, me, setMe, config } = useApp();
-  const nav = useNav();
-  const toast = useToast();
-  const [f, setF] = useState(() => ({
-    name: me?.name ?? '',
-    phone: me?.phone ?? '',
-    gender: me?.gender ?? '',
-    country: me?.country || 'EG',
-    gov: me?.governorate ?? '',
-    area: me?.area && me.area !== 'other' ? me.area : '',
-    goal: me?.goal ?? '',
-    bday: me?.birthday ?? '',
-    old: '',
-    pw: '',
-  }));
-  const [errs, setErrs] = useState<Record<string, string>>({});
-  const [busy, setBusy] = useState(false);
-  const set = (patch: Partial<typeof f>) => setF((x) => ({ ...x, ...patch }));
-
+  const profile = useEditProfile();
+  const { lang, me, f, set, errs, busy, save, back, goals, areas, governorates, regions, cairo, typeBirthday } = profile;
   if (!me) return null;
-  const goals = (config?.goals ?? []).map((g: any) => ({ id: g.id, label: nm(g, lang) }));
-  const areas = (config?.areas ?? []).map((a: any) => ({ id: a.id, label: nm(a, lang), alt: `${a.en} ${a.ar}` }));
-  const governorates = (config?.governorates ?? GEO_DATA.governorates).map((g: any) => ({ id: g.id, label: nm(g, lang), alt: `${g.en} ${g.ar}` }));
-  const regions = f.country !== 'EG' && hasRegions(f.country) ? regionOptions(f.country, lang) : [];
-  const cairo = f.country === 'EG' && f.gov === 'cairo';
-  const back = () => (nav.canGoBack() ? nav.goBack() : nav.navigate('Tabs', { screen: 'Profile' }));
-
-  const save = async () => {
-    // Same checks as sign-up, on the phone first (the server runs them too).
-    const e: Record<string, string> = {};
-    if (!f.name.trim()) e.name = t(lang, 'required');
-    if (!phoneFor(f.country, f.phone)) e.phone = t(lang, 'ePhone');
-    if (f.country === 'EG' && !f.gov) e.gov = t(lang, 'required');
-    if (cairo && !f.area) e.area = t(lang, 'required');
-    if (config?.goals?.length && !f.goal) e.goal = t(lang, 'required');
-    if (!validBirthday(f.bday)) e.bday = t(lang, 'eBday');
-    if ((f.pw || f.old) && !validPassword(f.pw)) e.pw = t(lang, 'ePw');
-    if (f.pw && !f.old) e.old = t(lang, 'required');
-    setErrs(e);
-    if (Object.keys(e).length) return;
-    setBusy(true);
-    try {
-      const r = await raw('PATCH', '/me', {
-        name: f.name.trim(),
-        gender: f.gender,
-        phone: phoneFor(f.country, f.phone),
-        country: f.country,
-        governorate: f.gov,
-        area: cairo ? f.area : '',
-        goal: f.goal,
-        birthday: f.bday,
-      });
-      setMe(r.me);
-      if (f.pw || f.old) await raw('POST', '/me/password', { old: f.old, pw: f.pw });
-      toast(t(lang, 'epSaved'));
-      back();
-    } catch (x) {
-      const code = (x as { code?: string }).code;
-      const fields = (x as { body?: { fields?: Record<string, string> } }).body?.fields;
-      if (code === 'wrong_password') setErrs({ old: t(lang, 'epPwWrong') });
-      else if (code === 'validation' && fields) {
-        const alias: Record<string, string> = { birthday: 'bday', governorate: 'gov' };
-        setErrs(Object.fromEntries(Object.entries(fields).map(([k, v]) => [alias[k] ?? k, t(lang, FIELD_MSG[v] ?? 'required')])));
-      } else toast(errText(lang, x));
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return (
     <Screen
@@ -169,19 +94,13 @@ export function EditProfileScreen() {
       <Field
         label={`${t(lang, 'fBday')} (${t(lang, 'optional')})`}
         value={f.bday}
-        onChangeText={(v) => {
-          const d = v.replace(/\D/g, '').slice(0, 8);
-          set({ bday: d.length > 4 ? `${d.slice(0, 4)}-${d.slice(4, 6)}${d.length > 6 ? `-${d.slice(6)}` : ''}` : d });
-        }}
+        onChangeText={(v) => set({ bday: typeBirthday(v) })}
         keyboard="numeric"
         placeholder="YYYY-MM-DD"
         ltr
         hint={t(lang, 'bdayWhy')}
         error={errs.bday}
       />
-      <Section>{t(lang, 'epPwT')}</Section>
-      <Field label={t(lang, 'epPwOld')} value={f.old} onChangeText={(old) => set({ old })} secure ltr autoComplete="current-password" error={errs.old} />
-      <Field label={t(lang, 'fgPw')} value={f.pw} onChangeText={(pw) => set({ pw })} secure ltr autoComplete="new-password" hint={t(lang, 'epPwHint')} error={errs.pw} />
     </Screen>
   );
 }

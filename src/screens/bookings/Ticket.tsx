@@ -1,7 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { C, T } from '../../components';
-import { Badge, KV, Photo } from '../../ui';
+import { C, T, Badge, KV, Photo } from '../../design';
 import { t, type Lang } from '../../i18n';
 import { dateLabel, entryWindows, money, nm, rng, winTxt } from '../../format';
 import { s } from './styles';

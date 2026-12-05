@@ -1,17 +1,11 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Linking, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { useFocusEffect, useIsFocused, useRoute, type RouteProp } from '@react-navigation/native';
-import QRCode from 'react-native-qrcode-svg';
-import { Btn, C, Card, Icon, Loading, R, Screen, Seg, T } from '../../components';
-import { Badge, CancelLine, DoneHero, EmptyBlock, KV, Photo, Sheet, SumRow, TopBar, useToast } from '../../ui';
-import { client } from '../../api';
-import { errText, t, type Lang } from '../../i18n';
+import React from 'react';
+import { Linking, View } from 'react-native';
+import { useRoute, type RouteProp } from '@react-navigation/native';
+import { Btn, Loading, Screen, CancelLine, DoneHero } from '../../design';
+import { t } from '../../i18n';
 import { useApp } from '../../store';
 import { useNav, type RootRoutes } from '../../navigation/types';
-import {
-  bookingStart, cairoClock, cairoWhen, calendarUrl, dateLabel, entryWindows, mapsUrl, money, nm, rng, shownStatus, winTxt,
-} from '../../format';
-import { BRAND } from '../../../shared/core/src/brand.js';
+import { cairoWhen, calendarUrl } from '../../format';
 
 import { Missing } from './Missing';
 import { Ticket } from './Ticket';

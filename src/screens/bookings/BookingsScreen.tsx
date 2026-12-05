@@ -1,63 +1,22 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Linking, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { useFocusEffect, useIsFocused, useRoute, type RouteProp } from '@react-navigation/native';
-import QRCode from 'react-native-qrcode-svg';
-import { Btn, C, Card, Icon, Loading, R, Screen, Seg, T } from '../../components';
-import { Badge, CancelLine, DoneHero, EmptyBlock, KV, Photo, Sheet, SumRow, TopBar, useToast } from '../../ui';
-import { client } from '../../api';
-import { errText, t, type Lang } from '../../i18n';
-import { useApp } from '../../store';
+import React from 'react';
+import { Pressable, View } from 'react-native';
+import { useRoute, type RouteProp } from '@react-navigation/native';
+import { Btn, C, Card, Screen, Seg, T, Badge, CancelLine, EmptyBlock, Photo, Sheet, SumRow, TopBar } from '../../design';
+import { t } from '../../i18n';
 import { useNav, type TabRoutes } from '../../navigation/types';
-import {
-  bookingStart, cairoClock, cairoWhen, calendarUrl, dateLabel, entryWindows, mapsUrl, money, nm, rng, shownStatus, winTxt,
-} from '../../format';
-import { BRAND } from '../../../shared/core/src/brand.js';
-
-import { STATUS_TONE, statusKey } from './status';
+import { dateLabel, money, nm, shownStatus } from '../../format';
+import { STATUS_TONE, statusKey } from '../../features/bookings/status';
+import { useBookings } from '../../features/bookings/useBookings';
 import { s } from './styles';
 /* ================= My bookings (web SCREENS.bookings) ================= */
 export function BookingsScreen() {
   const route = useRoute<RouteProp<TabRoutes, 'Bookings'>>();
-  const initialTab = route.params?.tab;
-  const { lang, me, setMe, gymById, refreshMe, nowMs } = useApp();
   const nav = useNav();
-  const toast = useToast();
-  const [tab, setTab] = useState<'upcoming' | 'past'>(initialTab ?? 'upcoming');
-  const [cancelling, setCancelling] = useState<any | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (initialTab) setTab(initialTab);
-  }, [initialTab]);
-  useFocusEffect(
-    useCallback(() => {
-      refreshMe();
-    }, [refreshMe]),
-  );
+  const {
+    lang, me, gymById, refreshMe, nowMs, tab, setTab, cancelling, setCancelling, busy, upcoming, list, when, doCancel,
+  } = useBookings(route.params?.tab);
 
   if (!me) return null;
-  const all: any[] = me.bookings ?? [];
-  const upcoming = all.filter((b) => shownStatus(b, nowMs()) === 'upcoming').sort((a, b) => bookingStart(a) - bookingStart(b));
-  const past = all.filter((b) => shownStatus(b, nowMs()) !== 'upcoming');
-  const list = tab === 'upcoming' ? upcoming : past;
-  const when = (ms: number) => cairoWhen(ms, lang);
-
-  const doCancel = async () => {
-    if (!cancelling || busy) return;
-    setBusy(true);
-    try {
-      const r = await client.cancelBooking(cancelling.id);
-      setMe(r.me);
-      setCancelling(null);
-      toast(r.refunded > 0 ? t(lang, 'refunded', { n: money(r.refunded, lang) }) : t(lang, 'cancelled'));
-    } catch (e) {
-      setCancelling(null);
-      await refreshMe();
-      toast(errText(lang, e));
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return (
     <Screen tab header={<TopBar lang={lang} title={t(lang, 'tBookings')} />} onRefresh={refreshMe}>

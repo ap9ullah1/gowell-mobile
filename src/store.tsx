@@ -3,7 +3,9 @@ import * as SecureStore from 'expo-secure-store';
 import * as Updates from 'expo-updates';
 import { AppState as NativeAppState, I18nManager } from 'react-native';
 import { client, clearToken, restoreToken } from './api';
+import { removeDataFile } from './features/profile/dataFile';
 import { setUiLang, type Lang } from './i18n';
+import { savedOrDeviceLang } from './lang-boot';
 
 export type Gym = any;
 export type Me = any;
@@ -33,11 +35,7 @@ const Ctx = createContext<AppState | null>(null);
 const LIVE_MS = 8000;
 
 function savedLang(): Lang {
-  try {
-    return SecureStore.getItem('lang') === 'en' ? 'en' : 'ar';
-  } catch {
-    return 'ar';
-  }
+  return savedOrDeviceLang();
 }
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
@@ -171,6 +169,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const signOut = useCallback(async () => {
     await client.logout().catch(() => {});
     await clearToken();
+    removeDataFile();
     await SecureStore.deleteItemAsync('pending-topup').catch(() => {});
     setMe(null);
   }, [setMe]);

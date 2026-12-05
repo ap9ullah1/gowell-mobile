@@ -1,7 +1,7 @@
 import React from 'react';
 import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { C, Loading } from '../../components';
+import { C, Loading } from '../../design';
 import { useApp } from '../../store';
 import { AuthProvider, useAuth } from '../../features/auth/AuthProvider';
 import { authNavRef } from '../../features/auth/nav';

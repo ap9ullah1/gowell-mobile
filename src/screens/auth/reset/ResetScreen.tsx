@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text } from 'react-native';
-import { Banner, Btn, Field, OtpInput, Screen, Sub, Title } from '../../../components';
+import { Banner, Btn, Field, OtpInput, Screen, Sub, Title } from '../../../design';
 import { t } from '../../../i18n';
 import { useApp } from '../../../store';
 import { useAuth } from '../../../features/auth/AuthProvider';

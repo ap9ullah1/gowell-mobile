@@ -1,5 +1,5 @@
 import React from 'react';
-import { Banner, Btn, Field, Screen, Sub, Title } from '../../../components';
+import { Banner, Btn, Field, Screen, Sub, Title } from '../../../design';
 import { t } from '../../../i18n';
 import { useApp } from '../../../store';
 import { useAuth } from '../../../features/auth/AuthProvider';

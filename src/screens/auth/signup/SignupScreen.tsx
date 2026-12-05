@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Banner, Btn, C, CheckRow, Chips, F, Field, Loading, Screen, Seg, SelectField, Sub, Title } from '../../../components';
+import { Banner, Btn, C, CheckRow, Chips, F, Field, Loading, Screen, Seg, SelectField, Sub, Title } from '../../../design';
 import { t } from '../../../i18n';
 import { useApp } from '../../../store';
 import { useAuth } from '../../../features/auth/AuthProvider';

@@ -1,48 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import { StyleSheet, View } from 'react-native';
-import * as SecureStore from 'expo-secure-store';
-import { Btn, C, Card, Field, Icon, Screen, T } from '../../components';
-import { BrushChip, TopBar, useToast } from '../../ui';
-import { raw } from '../../api';
-import { errText, t } from '../../i18n';
-import { useApp } from '../../store';
-import { useNav, type RootRoutes } from '../../navigation/types';
+import { Btn, C, Card, Field, Icon, Screen, T, BrushChip, TopBar } from '../../design';
+import { t } from '../../i18n';
+import type { RootRoutes } from '../../navigation/types';
 import { companyLeft, nm } from '../../format';
+import { useJoinCompany } from '../../features/company/useJoinCompany';
 
 /* ================= Join a company (web SCREENS["join-company"]) ================= */
 export function CompanyScreen() {
   const given = useRoute<RouteProp<RootRoutes, 'Company'>>().params?.code;
-  const { lang, me, setMe } = useApp();
-  const nav = useNav();
-  const toast = useToast();
-  const [code, setCode] = useState((given ?? '').toUpperCase());
-  const [err, setErr] = useState('');
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (given) setCode(given.toUpperCase());
-    SecureStore.deleteItemAsync('pending-invite').catch(() => {});
-  }, [given]);
+  const { lang, me, nav, code, setCode, err, busy, join } = useJoinCompany(given);
 
   if (!me) return null;
   const back = () => (nav.canGoBack() ? nav.goBack() : nav.navigate('Tabs'));
-
-  const join = async () => {
-    if (!code.trim()) return setErr(t(lang, 'required'));
-    setBusy(true);
-    setErr('');
-    try {
-      const r = await raw('POST', '/company/join', { code: code.trim() });
-      setMe(r.me);
-      toast(t(lang, 'jDone', { co: nm(r.me?.company, lang) }));
-      nav.popTo('Tabs', { screen: 'Home' });
-    } catch (e) {
-      setErr((e as { code?: string }).code === 'wrong_code' ? t(lang, 'jWrong') : errText(lang, e));
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return (
     <Screen

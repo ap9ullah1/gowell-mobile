@@ -15,6 +15,8 @@ export const linking: LinkingOptions<RootRoutes> = {
       Plans: 'plans',
       Notifications: 'notifications',
       Support: 'support',
+      SavedGyms: 'saved',
+      Devices: 'devices',
       Company: 'company',
     },
   } as any,

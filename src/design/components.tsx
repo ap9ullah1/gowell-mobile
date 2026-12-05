@@ -1,3 +1,8 @@
+/**
+ * The native design system: frontend/packages/design/COMPONENTS.md §2
+ * (components.css). Tokens only, from tokens.native.js. Screens import
+ * these; they do not draw their own buttons, fields or cards.
+ */
 import React, { useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -9,6 +14,7 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   View,
@@ -16,9 +22,9 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { theme } from '../shared/design/tokens.native.js';
-import { t, uiDir, type Lang } from './i18n';
-import { API_BASE } from './api';
+import { theme } from '../../shared/design/tokens.native.js';
+import { t, uiDir, type Lang } from '../i18n';
+import { API_BASE } from '../api';
 
 /**
  * Text starts at the reading side of the shown language, like the web. Inside a
@@ -120,6 +126,9 @@ const P: Record<string, string> = {
   spark: '<path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>',
   flame: '<path d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-3-2 2-3 4-3 7a6 6 0 0 0 6 6z"/>',
   card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
+  heartOn: '<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z" fill="currentColor"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
+  image: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m4 18 5-5 4 4 3-3 4 4"/>',
 };
 
 type IconPart = { el: 'path' | 'circle' | 'rect'; attrs: Record<string, string> };
@@ -715,6 +724,21 @@ export function OtpInput({
         />
       ))}
     </View>
+  );
+}
+
+/* ---------------- On/off (`.toggle`) ---------------- */
+export function Toggle({ value, onChange, disabled, label }: { value: boolean; onChange: (v: boolean) => void; disabled?: boolean; label: string }) {
+  return (
+    <Switch
+      value={value}
+      onValueChange={onChange}
+      disabled={disabled}
+      trackColor={{ false: C.line, true: C.brand }}
+      thumbColor={C.bg}
+      ios_backgroundColor={C.line}
+      accessibilityLabel={label}
+    />
   );
 }
 

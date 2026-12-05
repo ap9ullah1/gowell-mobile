@@ -21,6 +21,9 @@ export type RootRoutes = {
   Plans: undefined;
   Notifications: undefined;
   EditProfile: undefined;
+  Password: undefined;
+  SavedGyms: undefined;
+  Devices: undefined;
   Company: { code?: string } | undefined;
   Support: { topic?: string; booking?: string } | undefined;
   Ticket: { id: number };

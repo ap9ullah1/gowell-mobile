@@ -1,10 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, I18nManager, Linking, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Linking, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Btn, C, Card, ErrorState, Icon, Loading, R, Screen, T } from '../../components';
-import { Badge, EmptyBlock, IconButton, Photo, Rating, Section, Strip, TopBar, gymTypeKey, patterns } from '../../ui';
-import { client } from '../../api';
+import { Btn, C, Card, ErrorState, Icon, Loading, R, Screen, T, Badge, EmptyBlock, IconButton, Photo, Rating, Section, Strip, TopBar, gymTypeKey, patterns, Pager, PhotoViewer, SaveButton } from '../../design';
 import { t, tList } from '../../i18n';
+import { useGymQuote } from '../../features/gym/useGymQuote';
+import { useSaved } from '../../features/saved/useSaved';
 import { useApp } from '../../store';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import { useNav, type RootRoutes } from '../../navigation/types';
@@ -21,24 +21,14 @@ export function GymScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const g = gymById(id);
-  const [photoIndex, setPhotoIndex] = useState<number | null>(null);
+  const [photoIndex, setPhotoIndex] = useState(0);
+  const [viewing, setViewing] = useState(false);
+  const saved = useSaved();
   const [scrolled, setScrolled] = useState(false);
-  const [mine, setMine] = useState<any | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
-  const seen = useRef(({ viewableItems }: { viewableItems: { index?: number | null }[] }) => {
-    const i = viewableItems[0]?.index;
-    if (i != null) setPhotoIndex(i);
-  }).current;
   const ok = !!g && !!me && visibleTo(g, me.gender);
-
   /* The member's own price comes from the server (first bookable day: discount, company share, package). */
-  useEffect(() => {
-    if (!ok) return;
-    client
-      .gymDays(id)
-      .then((r) => setMine((r.days ?? []).find((d: any) => d.state === 'ok' && !d.mine && d.price) ?? null))
-      .catch(() => {});
-  }, [id, ok, me?.bundle?.id, me?.company?.id]);
+  const mine = useGymQuote(id, ok, me?.bundle?.id, me?.company?.id);
 
   const load = useCallback(async () => {
     setLoadFailed(false);
@@ -69,8 +59,8 @@ export function GymScreen() {
   const quote = mine ? mine.bundle || mine.price : null;
   const freeHours = config?.rules?.cancelFreeHours;
   const photos: string[] = g.photos?.length ? g.photos : [''];
-  /* A right-to-left process reports list positions from the far end. */
-  const photoAt = photoIndex == null ? 1 : I18nManager.isRTL ? photos.length - photoIndex : photoIndex + 1;
+  const photoAt = Math.min(photoIndex, photos.length - 1);
+  const real = photos.filter(Boolean);
 
   const footer = (
     <View style={patterns.footerRow}>
@@ -91,19 +81,25 @@ export function GymScreen() {
     <View style={{ flex: 1 }}>
       <Screen bleed footer={footer} onScrollY={(y) => setScrolled(y > 300 - insets.top)}>
         <View style={s.gallery}>
-          <FlatList
-            data={photos}
-            horizontal
-            pagingEnabled
-            showsHorizontalScrollIndicator={false}
-            keyExtractor={(p, i) => `${i}-${p}`}
-            renderItem={({ item }) => <Photo src={item} label={name} style={{ width, height: 300 }} />}
-            onViewableItemsChanged={seen}
-            viewabilityConfig={{ itemVisiblePercentThreshold: 60 }}
+          <Pager
+            count={photos.length}
+            index={photoAt}
+            onIndex={setPhotoIndex}
+            width={width}
+            height={300}
+            render={(i) => (
+              <Pressable
+                onPress={() => real.length && setViewing(true)}
+                accessibilityRole="imagebutton"
+                accessibilityLabel={t(lang, 'photoOpen')}
+              >
+                <Photo src={photos[i]} label={name} style={{ width, height: 300 }} />
+              </Pressable>
+            )}
           />
           {photos.length > 1 && (
             <View style={s.count}>
-              <Badge tone="dark">{t(lang, 'photoOf', { i: photoAt, n: photos.length })}</Badge>
+              <Badge tone="dark">{t(lang, 'photoOf', { i: photoAt + 1, n: photos.length })}</Badge>
             </View>
           )}
         </View>
@@ -237,6 +233,22 @@ export function GymScreen() {
           )}
         </View>
       </Screen>
+      {saved.supported && (
+        <View style={[s.save, { top: insets.top + 8 }]}>
+          <SaveButton saved={saved.has(g.id)} lang={lang} onPress={() => saved.toggle(g.id)} />
+        </View>
+      )}
+      <PhotoViewer
+        photos={real}
+        start={photoAt}
+        label={name}
+        visible={viewing}
+        lang={lang}
+        onClose={(i) => {
+          setPhotoIndex(i);
+          setViewing(false);
+        }}
+      />
       {scrolled && <View style={[s.statusCover, { height: insets.top }]} />}
       <View style={[s.back, { top: insets.top + 8 }]}>
         <IconButton floating icon="back" mirrored label={t(lang, 'back')} onPress={() => (nav.canGoBack() ? nav.goBack() : nav.navigate('Tabs'))} />
@@ -248,6 +260,7 @@ export function GymScreen() {
 const s = StyleSheet.create({
   gallery: { height: 300, backgroundColor: C.brandSoft },
   back: { position: 'absolute', start: 14 },
+  save: { position: 'absolute', end: 14 },
   statusCover: { position: 'absolute', top: 0, start: 0, end: 0, backgroundColor: C.bg },
   count: { position: 'absolute', bottom: 26, end: 14 },
   sheet: { backgroundColor: C.bg, borderTopStartRadius: R.lg, borderTopEndRadius: R.lg, marginTop: -18, padding: 18 },

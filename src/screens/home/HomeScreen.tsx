@@ -1,47 +1,34 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View, Pressable } from 'react-native';
 import { theme } from '../../../shared/design/tokens.native.js';
-import { Btn, C, ErrorState, F, Icon, Loading, R, Screen, T, dirInput } from '../../components';
-import { EmptyBlock, GymCard, IconButton, Section, Strip, WalletPill } from '../../ui';
+import { Btn, C, ErrorState, F, Icon, Loading, R, Screen, T, dirInput, EmptyBlock, GymCard, IconButton, Section, Strip, WalletPill, Avatar } from '../../design';
 import { t } from '../../i18n';
 import { useApp } from '../../store';
 import { useNav } from '../../navigation/types';
-import { companyLeft, isOpenNow, money, nm, visibleTo } from '../../format';
+import { companyLeft, money, nm } from '../../format';
+import { listGyms } from '../../features/home/listGyms';
+import { useSaved } from '../../features/saved/useSaved';
 
 /** Home: greeting, search, company and wallet strips, filters and the gym list (web SCREENS.home). */
 export function HomeScreen() {
   const { lang, me, config, gyms, gymsFailed, refreshGyms, refreshMe } = useApp();
   const nav = useNav();
+  const saved = useSaved();
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState('all');
 
   const area = (config?.areas ?? []).find((a: any) => a.id === me?.area)?.en;
-  const list = useMemo(() => {
-    if (!me) return [];
-    const needle = q.trim().toLowerCase();
-    return gyms
-      .filter((g) => visibleTo(g, me.gender))
-      .filter((g) => !needle || `${g.ar} ${g.en} ${g.area.ar} ${g.area.en}`.toLowerCase().includes(needle))
-      .filter(
-        (g) =>
-          filter === 'all' ||
-          (filter === 'open' && isOpenNow(g)) ||
-          (filter === 'offers' && g.offer) ||
-          (filter === 'mixed' && g.type === 'mixed') ||
-          (filter === 'women' && (g.type === 'women' || g.womenHours)) ||
-          (filter === 'men' && g.type === 'men'),
-      )
-      .sort((a, b) => Number(a.area.en !== area) - Number(b.area.en !== area) || (a.km ?? 0) - (b.km ?? 0));
-  }, [gyms, q, filter, me, area]);
+  const list = useMemo(() => (me ? listGyms(gyms, me, q, filter, area) : []), [gyms, q, filter, me, area]);
 
   if (!me) return null;
-  const filters = ['all', 'open', 'offers', 'mixed', me.gender === 'female' ? 'women' : 'men'];
+  const filters = ['all', ...(saved.supported ? ['saved'] : []), 'open', 'offers', 'mixed', me.gender === 'female' ? 'women' : 'men'];
   const unread = (me.notifs ?? []).some((n: any) => !n.read);
   const hour = new Date().getHours();
   const co = me.company;
 
   const header = (
     <View style={s.hello}>
+      <Avatar src={me.photo} name={me.name} size={44} label={t(lang, 'prTitle')} onPress={() => nav.navigate('Tabs', { screen: 'Profile' })} />
       <View style={{ flex: 1 }}>
         <T color={C.muted} size={13}>{t(lang, hour < 12 ? 'hello' : 'helloE')}</T>
         <T w="bold" size={19} lines={1}>{me.name.split(' ')[0]}</T>
@@ -111,10 +98,14 @@ export function HomeScreen() {
             <T size={13} color={C.muted}>{t(lang, 'results', { n: list.length })}</T>
           </View>
           {list.map((g) => (
-            <GymCard key={g.id} gym={g} me={me} lang={lang} onPress={() => nav.navigate('Gym', { id: g.id })} />
+            <GymCard key={g.id} gym={g} me={me} lang={lang} onPress={() => nav.navigate('Gym', { id: g.id })} saved={saved.has(g.id)} onToggleSave={saved.supported ? () => saved.toggle(g.id) : undefined} />
           ))}
           {!list.length && (
-            <EmptyBlock icon="search" title={t(lang, 'noResults')}>
+            <EmptyBlock
+              icon={filter === 'saved' ? 'heart' : 'search'}
+              title={t(lang, filter === 'saved' ? 'svEmpty' : 'noResults')}
+              sub={filter === 'saved' ? t(lang, 'svEmptySub') : undefined}
+            >
               <Btn
                 small
                 kind="secondary"

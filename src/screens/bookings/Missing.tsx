@@ -1,6 +1,5 @@
 import React from 'react';
-import { Btn, Screen } from '../../components';
-import { EmptyBlock, TopBar } from '../../ui';
+import { Btn, Screen, EmptyBlock, TopBar } from '../../design';
 import { t } from '../../i18n';
 import { useApp } from '../../store';
 import { useNav } from '../../navigation/types';

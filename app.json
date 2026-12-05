@@ -53,8 +53,21 @@
           "imageWidth": 180
         }
       ],
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "نستخدم الكاميرا لما تحب تصوّر صورة لحسابك.",
+          "photosPermission": "نفتح صورك لما تحب تختار صورة لحسابك.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-sharing"
     ],
-    "owner": "go-well"
+    "owner": "go-well",
+    "locales": {
+      "ar": "./locales/ar.json",
+      "en": "./locales/en.json"
+    }
   }
 }

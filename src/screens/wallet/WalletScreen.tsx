@@ -1,31 +1,15 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { View } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
-import * as WebBrowser from 'expo-web-browser';
-import { useFocusEffect, useIsFocused, useRoute, type RouteProp } from '@react-navigation/native';
-import { Btn, C, Card, ErrorState, F, Field, Icon, Loading, R, Screen, T } from '../../components';
-import { BalanceButton, BalanceCard, DoneHero, EmptyBlock, List, ListRow, PayOption, Section, Sheet, Strip, TopBar, useToast } from '../../ui';
-import { API_BASE, client } from '../../api';
-import { errText, t, type Lang } from '../../i18n';
+import { useFocusEffect } from '@react-navigation/native';
+import { Btn, C, Card, Icon, Screen, T, BalanceButton, BalanceCard, EmptyBlock, List, ListRow, Section, Strip, TopBar } from '../../design';
+import { t } from '../../i18n';
 import { useApp } from '../../store';
-import { useNav, type RootRoutes } from '../../navigation/types';
+import { useNav } from '../../navigation/types';
 import { ago, companyUsed, money, nm } from '../../format';
-import { normPhone } from '../../../shared/core/src/validate.js';
-import { latin } from '../../../shared/core/src/digits.js';
-
-
-import { PENDING_KEY } from './pending';
+import { PENDING_KEY } from '../../features/wallet/pending';
+import { txName } from '../../features/wallet/txName';
 import { s } from './styles';
-/** The server names a row by a string key and values; ids become names here (web `txName`). */
-function txName(x: any, lang: Lang, config: any, gymById: (id: string) => any) {
-  const v = { ...(x.v ?? {}) };
-  if (x.k === 'txBundleBuy') {
-    return t(lang, 'txBundleBuy', { bundle: nm((config?.bundles ?? []).find((b: any) => b.id === v.bundle), lang) || v.bundle });
-  }
-  if (v.plan) v.plan = nm((config?.membershipPlans ?? []).find((p: any) => p.id === v.plan), lang) || v.plan;
-  if (v.gym) v.gym = nm(gymById(v.gym), lang);
-  return t(lang, x.k === 'txSession' ? 'txSession' : x.k, v);
-}
 
 /* ================= Wallet (web SCREENS.wallet) ================= */
 export function WalletScreen() {

@@ -1,14 +1,13 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useRoute, type RouteProp } from '@react-navigation/native';
-import { Btn, C, Card, ErrorState, Field, Loading, Screen, T } from '../../components';
-import { Badge, TopBar } from '../../ui';
-import { raw } from '../../api';
-import { errText, t } from '../../i18n';
+import { Btn, C, Card, ErrorState, Field, Loading, Screen, T, Badge, TopBar } from '../../design';
+import { t } from '../../i18n';
 import { useApp } from '../../store';
 import { useNav, type RootRoutes } from '../../navigation/types';
 import { ago } from '../../format';
-import { tone } from './constants';
-import { useTickets } from './useTickets';
+import { tone } from '../../features/support/constants';
+import { useTickets } from '../../features/support/useTickets';
+import { useReply } from '../../features/support/useReply';
 
 /* ================= One ticket and its replies ================= */
 export function TicketScreen() {
@@ -16,9 +15,7 @@ export function TicketScreen() {
   const { lang } = useApp();
   const nav = useNav();
   const { tickets, error, load } = useTickets();
-  const [reply, setReply] = useState('');
-  const [err, setErr] = useState('');
-  const [busy, setBusy] = useState(false);
+  const { reply, setReply, err, busy, send } = useReply(id, load);
   const ticket = tickets?.find((x) => x.id === id);
   const header = (
     <TopBar lang={lang} title={`${t(lang, 'tkNo')} ${id}`} onBack={() => (nav.canGoBack() ? nav.goBack() : nav.navigate('Support'))} />
@@ -31,21 +28,6 @@ export function TicketScreen() {
       </Screen>
     );
   }
-
-  const send = async () => {
-    if (reply.trim().length < 2) return setErr(t(lang, 'spShort'));
-    setBusy(true);
-    setErr('');
-    try {
-      await raw('POST', `/support/tickets/${id}/messages`, { body: reply.trim() });
-      setReply('');
-      await load();
-    } catch (e) {
-      setErr(errText(lang, e));
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return (
     <Screen header={header} onRefresh={load} footer={<Btn title={t(lang, 'spSend')} loading={busy} onPress={send} style={{ marginBottom: 0 }} />}>

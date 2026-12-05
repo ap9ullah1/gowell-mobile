@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { C, R } from '../../components';
+import { C, R } from '../../design';
 
 export const s = StyleSheet.create({
   bkCard: { padding: 0, overflow: 'hidden', gap: 0 },

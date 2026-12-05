@@ -1,49 +1,22 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
-import { Btn, C, Chips, Field, Icon, Screen, T } from '../../components';
-import { Badge, List, ListRow, Section, TopBar, useToast } from '../../ui';
-import { raw } from '../../api';
-import { errText, t } from '../../i18n';
+import { Btn, C, Chips, Field, Icon, Screen, T, Badge, List, ListRow, Section, TopBar } from '../../design';
+import { t } from '../../i18n';
 import { useApp } from '../../store';
 import { useNav, type RootRoutes } from '../../navigation/types';
-import { FAQ, TOPICS, tone } from './constants';
-import { useTickets } from './useTickets';
+import { FAQ, TOPICS, tone } from '../../features/support/constants';
+import { useTickets } from '../../features/support/useTickets';
+import { useNewTicket } from '../../features/support/useNewTicket';
 
 /* ================= Help centre (web SCREENS.support) ================= */
 export function SupportScreen() {
   const params = useRoute<RouteProp<RootRoutes, 'Support'>>().params;
-  const startTopic = params?.topic;
-  const booking = params?.booking;
   const { lang } = useApp();
   const nav = useNav();
-  const toast = useToast();
   const { tickets, load } = useTickets();
   const [open, setOpen] = useState('');
-  const [topic, setTopic] = useState(startTopic ?? '');
-  const [about, setAbout] = useState(booking ?? '');
-  const [message, setMessage] = useState('');
-  const [err, setErr] = useState('');
-  const [busy, setBusy] = useState(false);
-
-  const send = async () => {
-    if (!topic) return setErr(t(lang, 'spPickTopic'));
-    if (message.trim().length < 5) return setErr(t(lang, 'spShort'));
-    setBusy(true);
-    setErr('');
-    try {
-      const r = await raw('POST', '/support/tickets', { topic, bookingId: about || undefined, message: message.trim() });
-      setMessage('');
-      setTopic('');
-      setAbout('');
-      toast(t(lang, 'spSent'));
-      nav.navigate('Ticket', { id: r.ticket.id });
-    } catch (e) {
-      setErr((e as { code?: string }).code === 'message_too_short' ? t(lang, 'spShort') : errText(lang, e));
-    } finally {
-      setBusy(false);
-    }
-  };
+  const { topic, setTopic, about, message, setMessage, err, busy, send } = useNewTicket(params?.topic, params?.booking);
 
   return (
     <Screen

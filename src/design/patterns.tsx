@@ -9,11 +9,11 @@ import { Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, St
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { theme } from '../shared/design/tokens.native.js';
+import { theme } from '../../shared/design/tokens.native.js';
 import { C, F, Icon, R, T, dirStyle } from './components';
-import { photoUrl } from './api';
-import { t, uiDir, type Lang } from './i18n';
-import { initials, isOpenNow, hoursOn, fmtH, loyaltyPct, money, nm, rng, todayKey } from './format';
+import { photoUrl } from '../api';
+import { t, uiDir, type Lang } from '../i18n';
+import { initials, isOpenNow, hoursOn, fmtH, loyaltyPct, money, nm, rng, todayKey } from '../format';
 
 export const flip = () => (uiDir() === 'rtl' ? { transform: [{ scaleX: -1 }] } : undefined);
 
@@ -108,7 +108,37 @@ export function Photo({ src, label, style, children }: { src?: string | null; la
 /* ---------------- Gym card ---------------- */
 export const gymTypeKey = (g: any) => (g.type === 'mixed' ? 'tMixed' : g.type === 'men' ? 'tMen' : 'tWomen');
 
-export function GymCard({ gym: g, me, lang, onPress }: { gym: any; me: any; lang: Lang; onPress: () => void }) {
+/** The heart. `saved` fills it; it sits on photos, so it keeps its own light disc. */
+export function SaveButton({ saved, onPress, lang }: { saved: boolean; onPress: () => void; lang: Lang }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={[s.ib, s.ibFloat]}
+      hitSlop={6}
+      accessibilityRole="button"
+      accessibilityState={{ selected: saved }}
+      accessibilityLabel={t(lang, saved ? 'svRemove' : 'svSave')}
+    >
+      <Icon name={saved ? 'heartOn' : 'heart'} size={20} color={saved ? C.brand : C.ink} />
+    </Pressable>
+  );
+}
+
+export function GymCard({
+  gym: g,
+  me,
+  lang,
+  onPress,
+  saved,
+  onToggleSave,
+}: {
+  gym: any;
+  me: any;
+  lang: Lang;
+  onPress: () => void;
+  saved?: boolean;
+  onToggleSave?: () => void;
+}) {
   const open = isOpenNow(g);
   const [a] = hoursOn(g, todayKey());
   const women = g.type === 'men' && g.womenHours && me.gender === 'female';
@@ -120,6 +150,11 @@ export function GymCard({ gym: g, me, lang, onPress }: { gym: any; me: any; lang
           {!!g.offer && <Badge tone="warm" icon="tag">{t(lang, 'offerTag', { pct: g.offer.pct })}</Badge>}
           <Badge tone="dark">{t(lang, gymTypeKey(g))}</Badge>
         </View>
+        {!!onToggleSave && (
+          <View style={s.saveAt}>
+            <SaveButton saved={!!saved} lang={lang} onPress={onToggleSave} />
+          </View>
+        )}
       </Photo>
       <View style={s.gbody}>
         <View style={s.between}>
@@ -450,8 +485,141 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** Day chips (patterns.css `.days`): one day, selected, or not bookable. */
+export function DayChips({
+  days,
+}: {
+  days: {
+    key: string;
+    title: string;
+    sub: string;
+    note?: string;
+    noteColor?: string;
+    selected: boolean;
+    disabled: boolean;
+    onPress: () => void;
+  }[];
+}) {
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.daysBar} contentContainerStyle={s.days}>
+      {days.map((d) => (
+        <Pressable
+          key={d.key}
+          style={[s.day, d.disabled && s.dayOff, d.selected && s.dayOn]}
+          disabled={d.disabled}
+          onPress={d.onPress}
+          accessibilityRole="button"
+          accessibilityState={{ selected: d.selected, disabled: d.disabled }}
+        >
+          <T w="bold" size={14} color={d.disabled ? C.muted : C.ink}>{d.title}</T>
+          <T size={12} color={C.muted}>{d.sub}</T>
+          {!!d.note && <T size={12} color={d.noteColor ?? C.muted}>{d.note}</T>}
+        </Pressable>
+      ))}
+    </ScrollView>
+  );
+}
+
+/** Amount chips (patterns.css `.amounts`): a preset, or the "other" chip. */
+export function AmountChips({
+  amounts,
+  selected,
+  other,
+  otherLabel,
+  onPick,
+  onOther,
+}: {
+  amounts: { value: number; label: string }[];
+  selected: number;
+  other: boolean;
+  otherLabel: string;
+  onPick: (value: number) => void;
+  onOther: () => void;
+}) {
+  return (
+    <View style={s.amounts}>
+      {amounts.map((a) => {
+        const on = !other && selected === a.value;
+        return (
+          <Pressable
+            key={a.value}
+            style={[s.amount, on && s.amountOn]}
+            onPress={() => onPick(a.value)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: on }}
+          >
+            <T w="bold" color={on ? C.brand : C.ink}>{a.label}</T>
+          </Pressable>
+        );
+      })}
+      <Pressable
+        style={[s.amount, s.amountWide, other && s.amountOn]}
+        onPress={onOther}
+        accessibilityRole="button"
+        accessibilityState={{ selected: other }}
+      >
+        <T w="bold" color={other ? C.brand : C.ink}>{otherLabel}</T>
+      </Pressable>
+    </View>
+  );
+}
+
+/** Plan comparison (patterns.css `.compare`): columns, the recommended one in lime. */
+export function PlanCompare({
+  columns,
+  rows,
+  bestId,
+  recommended,
+}: {
+  columns: { id: string; title: string }[];
+  rows: { label: string; cells: string[] }[];
+  bestId?: string;
+  recommended: string;
+}) {
+  return (
+    <View>
+      <View style={s.tableRow}>
+        {columns.map((c) => (
+          <View key={c.id} style={[s.cell, s.head, c.id === bestId && s.hot, c.id === bestId && s.hotTop]}>
+            {c.id === bestId && <T w="bold" size={11} color={C.brand} center>{recommended}</T>}
+            <T w="bold" center>{c.title}</T>
+          </View>
+        ))}
+      </View>
+      {rows.map((row, i) => (
+        <View key={row.label} style={s.group}>
+          <T w="semibold" size={12} color={C.muted} style={{ paddingHorizontal: 6, paddingTop: 8 }}>{row.label}</T>
+          <View style={s.tableRow}>
+            {columns.map((c, col) => (
+              <View key={c.id} style={[s.cell, c.id === bestId && s.hot, c.id === bestId && i === rows.length - 1 && s.hotBottom]}>
+                <T w="bold" size={14} center>{row.cells[col]}</T>
+              </View>
+            ))}
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 const card = theme.shadows.card as object;
 const s = StyleSheet.create({
+  daysBar: { marginHorizontal: -18, flexGrow: 0, marginBottom: 6 },
+  days: { paddingHorizontal: 18, gap: 10, paddingVertical: 2 },
+  day: { minWidth: 112, borderWidth: 2, borderColor: C.line, backgroundColor: C.surface, borderRadius: R.md, padding: 11 },
+  dayOn: { borderColor: C.brand },
+  dayOff: { backgroundColor: C.surface2, opacity: 0.7 },
+  amounts: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 12 },
+  amount: { flexBasis: '30%', flexGrow: 1, minHeight: 52, borderRadius: 14, borderWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
+  amountWide: { flexBasis: '62%' },
+  amountOn: { borderColor: C.brand, backgroundColor: C.brandSoft },
+  tableRow: { flexDirection: 'row' },
+  group: { borderTopWidth: 1, borderTopColor: C.line },
+  cell: { flex: 1, paddingVertical: 8, paddingHorizontal: 4, justifyContent: 'center', alignItems: 'center' },
+  head: { justifyContent: 'flex-end', paddingTop: 12 },
+  hot: { backgroundColor: C.limeSoft },
+  hotTop: { borderTopStartRadius: R.md, borderTopEndRadius: R.md },
+  hotBottom: { borderBottomStartRadius: R.md, borderBottomEndRadius: R.md },
   topbar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingTop: 6, paddingBottom: 10, minHeight: 58 },
   ib: { width: 42, height: 42, borderRadius: 21, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center' },
   ibFloat: { borderWidth: 0, backgroundColor: 'rgba(255,255,255,0.92)' },
@@ -461,6 +629,7 @@ const s = StyleSheet.create({
   photo: { overflow: 'hidden', backgroundColor: C.brandSoft },
   photoFallback: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', backgroundColor: C.brandSoft },
   gcard: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: R.lg, overflow: 'hidden', marginBottom: 14 },
+  saveAt: { position: 'absolute', top: 8, end: 8 },
   tags: { position: 'absolute', top: 10, start: 10, flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
   gbody: { paddingHorizontal: 14, paddingTop: 12, paddingBottom: 14, gap: 2 },
   between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },

@@ -4,7 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Btn, C, F } from '../../../components';
+import { Btn, C, F } from '../../../design';
 import { t } from '../../../i18n';
 import { useApp } from '../../../store';
 import { useAuth } from '../../../features/auth/AuthProvider';

@@ -1,19 +1,14 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Linking, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { useFocusEffect, useIsFocused, useRoute, type RouteProp } from '@react-navigation/native';
+import React from 'react';
+import { Animated, Linking, View, useWindowDimensions } from 'react-native';
+import { useRoute, type RouteProp } from '@react-navigation/native';
 import QRCode from 'react-native-qrcode-svg';
-import { Btn, C, Card, Icon, Loading, R, Screen, Seg, T } from '../../components';
-import { Badge, CancelLine, DoneHero, EmptyBlock, KV, Photo, Sheet, SumRow, TopBar, useToast } from '../../ui';
-import { client } from '../../api';
-import { errText, t, type Lang } from '../../i18n';
-import { useApp } from '../../store';
-import { useNav, type RootRoutes } from '../../navigation/types';
-import {
-  bookingStart, cairoClock, cairoWhen, calendarUrl, dateLabel, entryWindows, mapsUrl, money, nm, rng, shownStatus, winTxt,
-} from '../../format';
+import { Btn, C, Icon, Loading, Screen, T, Badge, CancelLine, TopBar } from '../../design';
+import { t } from '../../i18n';
+import type { RootRoutes } from '../../navigation/types';
+import { cairoClock, cairoWhen, calendarUrl, mapsUrl } from '../../format';
 import { BRAND } from '../../../shared/core/src/brand.js';
-
-import { STATUS_TONE, statusKey } from './status';
+import { STATUS_TONE, statusKey } from '../../features/bookings/status';
+import { useEntryPass } from '../../features/bookings/useEntryPass';
 import { s } from './styles';
 import { Missing } from './Missing';
 import { Ticket } from './Ticket';
@@ -23,77 +18,8 @@ import { Ticket } from './Ticket';
  * confirms the visit. */
 export function PassScreen() {
   const { id } = useRoute<RouteProp<RootRoutes, 'Pass'>>().params;
-  const { lang, me, gymById, config, refreshMe, nowMs } = useApp();
-  const nav = useNav();
-  const toast = useToast();
-  const focused = useIsFocused();
   const { width } = useWindowDimensions();
-  const [code, setCode] = useState<{ code: string; until: number } | null>(null);
-  const [failed, setFailed] = useState('');
-  const [, setTick] = useState(0);
-  const expires = useRef(0);
-  const leaving = useRef(false);
-  const fetching = useRef(false);
-  const pulse = useRef(new Animated.Value(1)).current;
-
-  const booking = (me?.bookings ?? []).find((x: any) => x.id === id);
-  const gym = booking ? gymById(booking.gym) : undefined;
-  const live = !!booking && booking.status === 'upcoming';
-
-  const leave = useCallback(async () => {
-    if (leaving.current) return;
-    leaving.current = true;
-    const fresh = await refreshMe();
-    const now = (fresh?.bookings ?? []).find((x: any) => x.id === id);
-    toast(t(lang, now?.status === 'visited' ? 'tkVisited' : 'cancelled'));
-    nav.popTo('Tabs', { screen: 'Bookings', params: { tab: 'past' } });
-  }, [id, lang, nav, refreshMe, toast]);
-
-  const fetchCode = useCallback(async () => {
-    if (fetching.current) return;
-    fetching.current = true;
-    try {
-      const c = await client.bookingCode(id);
-      expires.current = Date.now() + c.left * 1000;
-      setCode({ code: c.code, until: expires.current });
-      setFailed('');
-    } catch (e) {
-      if ((e as { code?: string }).code === 'not_active') await leave();
-      else setFailed(errText(lang, e));
-    } finally {
-      fetching.current = false;
-    }
-  }, [id, lang, leave]);
-
-  useEffect(() => {
-    if (!focused || !live) return;
-    expires.current = 0;
-    fetchCode();
-    const clock = setInterval(() => {
-      if (Date.now() >= expires.current - 200) fetchCode();
-      setTick((n) => n + 1);
-    }, 1000);
-    const status = setInterval(async () => {
-      try {
-        const r = await client.booking(id);
-        if (r.status !== 'upcoming') leave();
-      } catch {
-        /* keep polling quietly */
-      }
-    }, 3000);
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulse, { toValue: 0.25, duration: 600, useNativeDriver: true }),
-        Animated.timing(pulse, { toValue: 1, duration: 600, useNativeDriver: true }),
-      ]),
-    );
-    loop.start();
-    return () => {
-      clearInterval(clock);
-      clearInterval(status);
-      loop.stop();
-    };
-  }, [focused, live, id, fetchCode, leave, pulse]);
+  const { lang, me, config, nowMs, nav, booking, gym, live, failed, current, left, pulse } = useEntryPass(id);
 
   const back = () => (nav.canGoBack() ? nav.goBack() : nav.navigate('Tabs', { screen: 'Bookings' }));
   const header = <TopBar lang={lang} onBack={back} title={t(lang, 'tkTitle')} />;
@@ -106,10 +32,8 @@ export function PassScreen() {
     );
   }
 
-  const left = Math.max(0, Math.round((expires.current - Date.now()) / 1000));
   const qr = Math.min(244, width * 0.68);
   /* A code past its window is not shown: the gym would refuse it. */
-  const current = code && code.until > Date.now() - 1500 ? code.code : '';
 
   return (
     <Screen header={header}>

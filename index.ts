@@ -1,17 +1,11 @@
 import { I18nManager } from 'react-native';
 import { registerRootComponent } from 'expo';
-import * as SecureStore from 'expo-secure-store';
-
 import { wrapWithSentry } from './src/sentry';
+import { savedOrDeviceLang } from './src/lang-boot';
 import App from './App';
 
-// Arabic first: the app boots right-to-left unless the member saved English.
-let english = false;
-try {
-  english = SecureStore.getItem('lang') === 'en';
-} catch {
-  /* first launch */
-}
+// Direction follows the language we will show: a saved choice, else the device, else Arabic.
+const english = savedOrDeviceLang() === 'en';
 I18nManager.allowRTL(true);
 I18nManager.forceRTL(!english);
 

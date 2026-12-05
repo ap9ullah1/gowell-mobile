@@ -1,62 +1,18 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
-import * as SecureStore from 'expo-secure-store';
-import * as WebBrowser from 'expo-web-browser';
-import { useFocusEffect, useIsFocused, useRoute, type RouteProp } from '@react-navigation/native';
-import { Btn, C, Card, ErrorState, F, Field, Icon, Loading, R, Screen, T } from '../../components';
-import { BalanceButton, BalanceCard, DoneHero, EmptyBlock, List, ListRow, PayOption, Section, Sheet, Strip, TopBar, useToast } from '../../ui';
-import { API_BASE, client } from '../../api';
-import { errText, t, type Lang } from '../../i18n';
-import { useApp } from '../../store';
-import { useNav, type RootRoutes } from '../../navigation/types';
-import { ago, companyUsed, money, nm } from '../../format';
-import { normPhone } from '../../../shared/core/src/validate.js';
-import { latin } from '../../../shared/core/src/digits.js';
-
-
-import { clearPending } from './pending';
-import { groupRef, type Method } from './pay';
+import React from 'react';
+import { View } from 'react-native';
+import { useRoute, type RouteProp } from '@react-navigation/native';
+import { Btn, C, Card, ErrorState, Icon, Loading, Screen, T, DoneHero, PayOption, Section, TopBar } from '../../design';
+import { t } from '../../i18n';
+import type { RootRoutes } from '../../navigation/types';
+import { money } from '../../format';
+import { groupRef, type Method } from '../../features/wallet/pay';
+import { useTopupResult } from '../../features/wallet/useTopupResult';
 import { s } from './styles';
-/* ================= Top-up result (web SCREENS["topup-result"]) ================= */
+
+/** Top-up result. The feature polls the payment; this screen draws the outcome. */
 export function TopupResultScreen() {
   const { id, back } = useRoute<RouteProp<RootRoutes, 'TopupResult'>>().params;
-  const { lang, me, setMe, refreshMe } = useApp();
-  const nav = useNav();
-  const focused = useIsFocused();
-  const [payment, setPayment] = useState<any | null>(null);
-  const [error, setError] = useState('');
-  const [checking, setChecking] = useState(false);
-
-  const check = useCallback(async () => {
-    try {
-      const r = await client.payment(id);
-      if (r.me) setMe(r.me);
-      else if (r.payment.status === 'succeeded') await refreshMe();
-      setPayment(r.payment);
-      setError('');
-      if (r.payment.status !== 'pending') {
-        clearPending();
-        if (Platform.OS === 'ios') WebBrowser.dismissBrowser()?.catch?.(() => {});
-      }
-    } catch (e) {
-      setError(errText(lang, e));
-    }
-  }, [id, lang, refreshMe, setMe]);
-
-  /* Picks the result up by itself while waiting, and the moment the member comes back from the checkout. */
-  const waiting = !payment || payment.status === 'pending';
-  useEffect(() => {
-    if (!focused || !waiting) return;
-    check();
-    const iv = setInterval(check, 4000);
-    const sub = AppState.addEventListener('change', (st) => st === 'active' && check());
-    return () => {
-      clearInterval(iv);
-      sub.remove();
-    };
-  }, [focused, waiting, check]);
-
-  const toWallet = () => nav.popTo('Tabs', { screen: 'Wallet' });
+  const { lang, me, nav, payment, error, checking, check, recheck, toWallet, retry, doneLabel, finish } = useTopupResult(id, back);
   const topbar = (title: string, onBack?: () => void) => <TopBar lang={lang} title={title} onBack={onBack} />;
 
   if (!payment) {
@@ -68,11 +24,10 @@ export function TopupResultScreen() {
   }
 
   if (payment.status === 'succeeded') {
-    const label = back === 'book' ? 'tuBack' : back === 'plans' ? 'tuBackPlans' : 'done';
     return (
       <Screen
         header={topbar(t(lang, 'tuTitle'))}
-        footer={<Btn title={t(lang, label)} style={{ marginBottom: 0 }} onPress={() => (back && nav.canGoBack() ? nav.goBack() : toWallet())} />}
+        footer={<Btn title={t(lang, doneLabel)} style={{ marginBottom: 0 }} onPress={finish} />}
       >
         <DoneHero icon="check" tone="ok" title={t(lang, 'tuOk')} sub={t(lang, 'tuOkSub', { n: money(payment.amount, lang) })} />
         <Card>
@@ -89,15 +44,7 @@ export function TopupResultScreen() {
         header={topbar(t(lang, 'tuTitle'), () => (nav.canGoBack() ? nav.goBack() : toWallet()))}
         footer={
           <>
-            <Btn
-              title={t(lang, 'tuCheck')}
-              loading={checking}
-              onPress={async () => {
-                setChecking(true);
-                await check();
-                setChecking(false);
-              }}
-            />
+            <Btn title={t(lang, 'tuCheck')} loading={checking} onPress={recheck} />
             <Btn kind="ghost" title={t(lang, 'tWallet')} style={{ marginBottom: 0 }} onPress={toWallet} />
           </>
         }
@@ -113,7 +60,6 @@ export function TopupResultScreen() {
     );
   }
 
-  const retry = (method?: Method) => nav.replace('Topup', { amount: payment.amount, back, method });
   const alt = (icon: string, title: string, sub: string, method: Method) => (
     <PayOption
       key={method}

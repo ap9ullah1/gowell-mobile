@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useNavigation } from '@react-navigation/native';
-import { C, F, Icon } from '../../components';
+import { C, F, Icon } from '../../design';
 import { t, uiDir, type Lang } from '../../i18n';
 import { useAuth } from '../../features/auth/AuthProvider';
 import type { AuthRoutes } from '../../features/auth/types';

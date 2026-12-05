@@ -11,8 +11,7 @@ import {
 } from '@expo-google-fonts/ibm-plex-sans-arabic';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProvider, useApp } from './src/store';
-import { C, ErrorState, Loading, dirStyle } from './src/components';
-import { ToastProvider } from './src/ui';
+import { C, ErrorState, Loading, dirStyle, ToastProvider } from './src/design';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { AuthNavigator } from './src/screens/auth/AuthNavigator';
 

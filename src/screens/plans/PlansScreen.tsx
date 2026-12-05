@@ -1,13 +1,10 @@
-import React, { useCallback, useState } from 'react';
+import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
-import { Btn, C, Card, ErrorState, Loading, R, Screen, T } from '../../components';
-import { Badge, Section, Sheet, TopBar, useToast } from '../../ui';
-import { client } from '../../api';
-import { errText, t } from '../../i18n';
-import { useApp } from '../../store';
+import { Btn, C, Card, ErrorState, PlanCompare, Screen, T, Badge, Section, Sheet, TopBar } from '../../design';
+import { t } from '../../i18n';
 import { useNav } from '../../navigation/types';
 import { money, nm, stampDay } from '../../format';
+import { usePlans } from '../../features/plans/usePlans';
 
 /**
  * Plans (web SCREENS.plans): one table, Individual and each package side by side.
@@ -15,18 +12,8 @@ import { money, nm, stampDay } from '../../format';
  * worked example from pricing.example. One orange button: the recommended plan.
  */
 export function PlansScreen() {
-  const { lang, config, me, setMe, refreshAll, refreshMe } = useApp();
   const nav = useNav();
-  const toast = useToast();
-  const [chosen, setChosen] = useState<any | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  useFocusEffect(
-    useCallback(() => {
-      refreshMe();
-    }, [refreshMe]),
-  );
-
+  const { lang, config, me, refreshAll, active, best, cols, rows, days, chosen, setChosen, busy, short, need, buy, packages } = usePlans();
   const header = <TopBar lang={lang} onBack={() => (nav.canGoBack() ? nav.goBack() : nav.navigate('Tabs'))} title={t(lang, 'plTitle')} />;
   if (!me) return null;
   if (!config) {
@@ -36,47 +23,6 @@ export function PlansScreen() {
       </Screen>
     );
   }
-
-  const active = me.bundle;
-  const packages: any[] = (config.membershipPlans ?? []).filter((p: any) => p.kind === 'package' && p.active !== false);
-  const best = (packages.find((p) => p.popular) ?? packages[packages.length - 1])?.id;
-  const example = config.pricing?.example;
-  const exampleYou = (id: string) => example?.plans?.find((x: any) => x.id === id)?.you;
-  const cols: any[] = [{ id: 'individual', individual: true, ar: t('ar', 'plIndividual'), en: t('en', 'plIndividual') }, ...packages];
-  const days = (p: any) => p.validityDays || 30;
-
-  const rows: [string, (c: any) => string][] = [
-    [t(lang, 'cmpPrice'), (c) => (c.individual ? t(lang, 'plFree') : money(c.price, lang))],
-    [t(lang, 'cmpValid'), (c) => (c.individual ? t(lang, 'cmpAlways') : t(lang, 'cmpDays', { n: days(c) }))],
-    [t(lang, 'cmpDiscount'), (c) => `${c.individual ? 0 : Number(c.discountPct || 0)}%`],
-    ...(example
-      ? ([[t(lang, 'cmpExample', { n: money(example.base, lang) }), (c: any) => {
-          const you = exampleYou(c.id);
-          return you != null ? money(you, lang) : c.individual ? money(example.base, lang) : '';
-        }]] as [string, (c: any) => string][])
-      : []),
-    [t(lang, 'cmpCredit'), (c) => (c.individual ? t(lang, 'cmpPayEach') : money(c.credit ?? c.price, lang))],
-    [t(lang, 'cmpLeftover'), (c) => (c.individual ? t(lang, 'cmpNothingHeld') : t(lang, 'cmpBackWallet'))],
-  ];
-
-  const choose = (p: any) => setChosen(p);
-  const short = chosen ? chosen.price - me.wallet : 0;
-  const need = Math.max(config.rules?.minTopupEgp ?? 50, Math.ceil(short / 50) * 50);
-
-  const buy = async () => {
-    if (!chosen || busy) return;
-    setBusy(true);
-    try {
-      const r = await client.buyBundle(chosen.id);
-      setMe(r.me);
-      toast(t(lang, 'bnBought', { bundle: nm(chosen, lang) }));
-    } catch (e) {
-      toast(errText(lang, e));
-    } finally {
-      setBusy(false);
-      setChosen(null);
-    }
-  };
 
   return (
     <Screen header={header} onRefresh={refreshAll}>
@@ -98,26 +44,12 @@ export function PlansScreen() {
       )}
 
       <Section>{t(lang, 'cmpT')}</Section>
-      <View style={s.tableRow}>
-        {cols.map((c) => (
-          <View key={c.id} style={[s.cell, s.head, c.id === best && s.hot, c.id === best && s.hotTop]}>
-            {c.id === best && <T w="bold" size={11} color={C.brand} center>{t(lang, 'cmpRecommended')}</T>}
-            <T w="bold" center>{nm(c, lang)}</T>
-          </View>
-        ))}
-      </View>
-      {rows.map(([label, value], i) => (
-        <View key={label} style={s.group}>
-          <T w="semibold" size={12} color={C.muted} style={{ paddingHorizontal: 6, paddingTop: 8 }}>{label}</T>
-          <View style={s.tableRow}>
-            {cols.map((c) => (
-              <View key={c.id} style={[s.cell, c.id === best && s.hot, c.id === best && i === rows.length - 1 && s.hotBottom]}>
-                <T w="bold" size={14} center>{value(c)}</T>
-              </View>
-            ))}
-          </View>
-        </View>
-      ))}
+      <PlanCompare
+        recommended={t(lang, 'cmpRecommended')}
+        bestId={best}
+        columns={cols.map((c) => ({ id: c.id, title: nm(c, lang) }))}
+        rows={rows.map(([label, value]) => ({ label, cells: cols.map((c) => value(c)) }))}
+      />
 
       <View style={{ marginTop: 14 }}>
         {packages.map((p) => (
@@ -125,7 +57,7 @@ export function PlansScreen() {
             key={p.id}
             kind={p.id === best ? 'primary' : 'secondary'}
             title={`${t(lang, 'cmpBuy', { plan: nm(p, lang) })} · ${money(p.price, lang)}`}
-            onPress={() => choose(p)}
+            onPress={() => setChosen(p)}
           />
         ))}
       </View>
@@ -167,11 +99,4 @@ export function PlansScreen() {
 const s = StyleSheet.create({
   activeCard: { borderColor: C.brand, marginTop: 14 },
   current: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 },
-  tableRow: { flexDirection: 'row' },
-  group: { borderTopWidth: 1, borderTopColor: C.line },
-  cell: { flex: 1, paddingVertical: 8, paddingHorizontal: 4, justifyContent: 'center', alignItems: 'center' },
-  head: { justifyContent: 'flex-end', paddingTop: 12 },
-  hot: { backgroundColor: C.limeSoft },
-  hotTop: { borderTopStartRadius: R.md, borderTopEndRadius: R.md },
-  hotBottom: { borderBottomStartRadius: R.md, borderBottomEndRadius: R.md },
 });

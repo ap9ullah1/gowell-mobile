@@ -2,7 +2,7 @@ import React from 'react';
 import { createNavigationContainerRef, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import * as SecureStore from 'expo-secure-store';
-import { C } from '../components';
+import { C } from '../design';
 import type { RootRoutes } from './types';
 import { linking } from './linking';
 import { TabNavigator } from './TabNavigator';
@@ -15,6 +15,9 @@ import { TopupResultScreen } from '../screens/wallet/TopupResultScreen';
 import { PlansScreen } from '../screens/plans/PlansScreen';
 import { NotificationsScreen } from '../screens/notifications/NotificationsScreen';
 import { EditProfileScreen } from '../screens/profile/EditProfileScreen';
+import { PasswordScreen } from '../screens/profile/PasswordScreen';
+import { SavedGymsScreen } from '../screens/saved/SavedGymsScreen';
+import { DevicesScreen } from '../screens/devices/DevicesScreen';
 import { CompanyScreen } from '../screens/company/CompanyScreen';
 import { SupportScreen } from '../screens/support/SupportScreen';
 import { TicketScreen } from '../screens/support/TicketScreen';
@@ -38,7 +41,8 @@ export function RootNavigator() {
     <NavigationContainer ref={navRef} linking={linking} theme={navTheme} onReady={openInvite}>
       <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
         <Stack.Screen name="Tabs" component={TabNavigator} />
-        <Stack.Screen name="Gym" component={GymScreen} />
+        {/* Swipe back only from the reading-start edge here, so a sideways swipe on the photos moves the photos. */}
+        <Stack.Screen name="Gym" component={GymScreen} options={{ gestureResponseDistance: { end: 40 } }} />
         <Stack.Screen name="Book" component={BookScreen} />
         <Stack.Screen name="BookingDone" component={BookingDoneScreen} options={{ gestureEnabled: false }} />
         <Stack.Screen name="Pass" component={PassScreen} />
@@ -47,6 +51,9 @@ export function RootNavigator() {
         <Stack.Screen name="Plans" component={PlansScreen} />
         <Stack.Screen name="Notifications" component={NotificationsScreen} />
         <Stack.Screen name="EditProfile" component={EditProfileScreen} />
+        <Stack.Screen name="Password" component={PasswordScreen} />
+        <Stack.Screen name="SavedGyms" component={SavedGymsScreen} />
+        <Stack.Screen name="Devices" component={DevicesScreen} />
         <Stack.Screen name="Company" component={CompanyScreen} />
         <Stack.Screen name="Support" component={SupportScreen} />
         <Stack.Screen name="Ticket" component={TicketScreen} />

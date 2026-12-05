@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "We use the camera when you take a photo for your profile.",
+    "NSPhotoLibraryUsageDescription": "We open your photos when you choose one for your profile."
+  }
+}

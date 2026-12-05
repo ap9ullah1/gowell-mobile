@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "نستخدم الكاميرا لما تحب تصوّر صورة لحسابك.",
+    "NSPhotoLibraryUsageDescription": "نفتح صورك لما تحب تختار صورة لحسابك."
+  }
+}

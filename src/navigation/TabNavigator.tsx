@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '../../shared/design/tokens.native.js';
-import { C, F, Icon, dirStyle } from '../components';
+import { C, F, Icon, dirStyle } from '../design';
 import { t } from '../i18n';
 import { useApp } from '../store';
 import type { TabRoutes } from './types';

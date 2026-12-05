@@ -26,11 +26,15 @@ export const Gym = z.object({
 export const DayState = z.enum(["ok", "closed", "gender", "past", "full"]);
 /** What one session costs, decided by the server (EGP): gym price, discount % and its kind (offer | loyalty | plan id | ""), company share, what the member pays. */
 export const DayPrice = z.object({ base: n, pct: n, kind: z.string(), co: n, you: n });
-/** One bookable day as the member sees it. `price` / `bundle` only when state is ok (`bundle` null without a package that covers it).
+/** One bookable day as the member sees it. `price` / `bundle` only when state is ok (`bundle` null when no package covers that day).
+ *  `bundleBlock` says why, when a package is held but cannot be used (`expires` before the session closes, or `short` of credit).
  *  `mine` = already has a session that day (one per person per day). `windows` = this member's entry hours. `cancelUntil` = free cancel until (epoch ms) or null. */
 export const GymDay = z.object({
   date: z.string(), state: DayState, open: n, close: n, booked: n, capacity: n,
-  mine: z.boolean(), windows: z.array(z.tuple([n, n])), price: DayPrice.nullable(), bundle: DayPrice.nullable(), cancelUntil: n.nullable(),
+  mine: z.boolean(), windows: z.array(z.tuple([n, n])), price: DayPrice.nullable(), bundle: DayPrice.nullable(),
+  /** Why `bundle` is null while the member still holds a package: it ends before this session, or its credit cannot cover it. */
+  bundleBlock: z.enum(["expires", "short"]).nullable(),
+  cancelUntil: n.nullable(),
 });
 
 /* ---------- bookings, money ---------- */
@@ -64,6 +68,12 @@ export const Payment = z.object({
 export const Me = z.object({
   id: n, name: z.string(), email: z.string(), phone: z.string(), gender: z.string(), area: z.string(), country: z.string(), governorate: z.string(),
   goal: z.string(), birthday: z.string(), created: n,
+  /** The member's own photo (URL from the upload store), or "". */
+  photo: z.string(),
+  /** Agreed to email offers (consent record; nothing is sent before decision M15). */
+  marketing: z.boolean(),
+  /** Ids of the gyms the member saved. */
+  savedGyms: z.array(z.string()),
   wallet: n, tx: z.array(WalletRow), bookings: z.array(Booking), bundle: MemberBundle.nullable(), notifs: z.array(Notif),
   company: z.object({ id: z.string(), joined: n, type: z.string(), share: n, cap: n, ar: z.string(), en: z.string() }).nullable(),
 });
@@ -100,6 +110,14 @@ export const BookingResponse = z.object({ booking: Booking, status: BookingStatu
 export const BookingCodeResponse = z.object({ code: z.string().regex(/^\d{6}$/), window: n, per: n, left: n, status: z.string() });
 export const TopupResponse = z.object({ payment: Payment, checkoutUrl: z.string().optional(), next: z.string().optional() });
 export const PaymentResponse = z.object({ payment: Payment, me: Me.optional() });
+export const SessionsResponse = z.object({ sessions: z.array(z.object({ device: z.enum(["app_ios", "app_android", "phone", "computer", "other"]), createdAt: n, current: z.boolean() })) });
+export const LogoutOthersResponse = z.object({ ok: z.literal(true), count: n });
+/** A copy of the member's own data. The sections are listed so none can silently disappear; their rows are not constrained. */
+export const ExportResponse = z.object({
+  generatedAt: z.string(), account: z.record(z.any()),
+  wallet: z.array(z.any()), bookings: z.array(z.any()), payments: z.array(z.any()), packages: z.array(z.any()), notifications: z.array(z.any()),
+  support: z.array(z.any()), savedGyms: z.array(z.any()), shopOrders: z.array(z.any()), reviews: z.array(z.any()), consentHistory: z.array(z.any()), signIns: z.array(z.any()),
+}).passthrough();
 export const BundlesResponse = z.object({ bundles: z.array(Bundle) });
 export const BuyResponse = z.object({ me: Me, bundle: MemberBundle });
 export const ErrorBody = z.object({ error: z.string(), requestId: z.string().optional() }).passthrough();
