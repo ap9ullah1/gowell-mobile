@@ -7,4 +7,7 @@ export * from "./i18n.js";
 export * from "./rules.js";
 export * from "./geo.js";
 export * from "./brand.js";
+export * from "./legal.js";
 export * from "./errors.js";
+export * from "./permissions.js";
+export * from "./notifications.js";

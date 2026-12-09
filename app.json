@@ -62,7 +62,18 @@
           "microphonePermission": false
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#143b00",
+          "sounds": [
+            "./assets/sounds/gw_chime.wav",
+            "./assets/sounds/gw_alert.wav"
+          ]
+        }
+      ]
     ],
     "owner": "go-well",
     "locales": {

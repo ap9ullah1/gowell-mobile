@@ -30,6 +30,7 @@ export const theme = {
     "warmSoft": "#fff0e6",
     "gold": "#e2a400",
     "ink2": "#2c3342",
+    "wish": "#e11d48",
     "ok": "#12703a",
     "okSoft": "#e4f5ec",
     "bad": "#b3261e",
@@ -39,6 +40,10 @@ export const theme = {
     "ctaFg": "#143b00",
     "ctaArrowBg": "#143b00",
     "ctaArrowFg": "#dafc00",
+    "chipFg": "#596070",
+    "chipOnBg": "#eef5e6",
+    "chipOnBd": "#143b00",
+    "chipOnFg": "#143b00",
     "icoChipFg": "#143b00"
   },
   "radius": {

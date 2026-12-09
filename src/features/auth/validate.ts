@@ -28,7 +28,7 @@ export function validateSignup(input: {
     else if (input.gov === 'cairo' && !input.area) e.area = t(lang, 'required');
   }
   if (!input.goal) e.goal = t(lang, 'required');
-  if (!validBirthday(input.birthday)) e.bday = t(lang, 'eBday');
+  if (!input.birthday || !validBirthday(input.birthday)) e.bday = t(lang, 'eBday');
   if (!input.agree) e.agree = t(lang, 'eAgree');
   return e;
 }

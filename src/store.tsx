@@ -5,6 +5,7 @@ import { AppState as NativeAppState, I18nManager } from 'react-native';
 import { client, clearToken, restoreToken } from './api';
 import { removeDataFile } from './features/profile/dataFile';
 import { setUiLang, type Lang } from './i18n';
+import { unregisterPush } from './features/notifications/push';
 import { savedOrDeviceLang } from './lang-boot';
 
 export type Gym = any;
@@ -167,6 +168,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    await unregisterPush();
     await client.logout().catch(() => {});
     await clearToken();
     removeDataFile();

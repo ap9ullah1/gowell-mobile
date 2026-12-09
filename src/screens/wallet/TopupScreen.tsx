@@ -1,11 +1,12 @@
 import React from 'react';
 import { ActivityIndicator, TextInput, View } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
-import { AmountChips, Btn, C, Card, Field, Icon, Screen, T, PayOption, Section, Sheet, TopBar } from '../../design';
+import { AmountChips, Btn, C, Card, Field, Icon, PayMarks, Screen, T, PayOption, Section, Sheet, TopBar } from '../../design';
+import { useApp } from '../../store';
 import { t } from '../../i18n';
 import type { RootRoutes } from '../../navigation/types';
 import { money } from '../../format';
-import { METHODS, PRESETS, groupRef } from '../../features/wallet/pay';
+import { offered, PRESETS, groupRef, type METHODS } from '../../features/wallet/pay';
 import { useTopup } from '../../features/wallet/useTopup';
 import { s } from './styles';
 
@@ -17,6 +18,13 @@ export function TopupScreen() {
     pay, goBack, pickAmount, typeAmount, closeFawry, fawryPaid, fawryLater,
   } = useTopup(params?.amount, params?.back, params?.method);
 
+  const { config } = useApp();
+  const shown = offered(config);
+  // The chosen method must be one the server offers (the first one, when it is not).
+  React.useEffect(() => {
+    if (shown.length && !shown.some((m) => m.id === method)) setMethod(shown[0].id);
+  }, [shown.map((m) => m.id).join(), method]);
+
   if (!me) return null;
 
   const methodRow = (m: (typeof METHODS)[number]) => (
@@ -26,11 +34,7 @@ export function TopupScreen() {
       sub={t(lang, m.sub)}
       selected={method === m.id}
       onPress={() => setMethod(m.id)}
-      logo={
-        <View style={[s.logoPay, { backgroundColor: m.color }]}>
-          <T w="bold" size={10} color={C.bg}>{m.mark}</T>
-        </View>
-      }
+      logo={<PayMarks method={m.id} />}
     />
   );
 
@@ -65,10 +69,10 @@ export function TopupScreen() {
       <T size={13} color={C.muted}>{t(lang, 'tuRange', { min: money(min, lang), max: money(max, lang) })}</T>
 
       <Section>{t(lang, 'tuMethod')}</Section>
-      <T w="bold" size={13} color={C.muted} style={{ marginBottom: 6 }}>{t(lang, 'tuInstantT')}</T>
-      {METHODS.filter((m) => m.id !== 'fawry').map(methodRow)}
-      <T w="bold" size={13} color={C.muted} style={{ marginVertical: 6 }}>{t(lang, 'tuLaterT')}</T>
-      {METHODS.filter((m) => m.id === 'fawry').map(methodRow)}
+      {shown.some((m) => m.id !== 'fawry') && <T w="bold" size={13} color={C.muted} style={{ marginBottom: 6 }}>{t(lang, 'tuInstantT')}</T>}
+      {shown.filter((m) => m.id !== 'fawry').map(methodRow)}
+      {shown.some((m) => m.id === 'fawry') && <T w="bold" size={13} color={C.muted} style={{ marginVertical: 6 }}>{t(lang, 'tuLaterT')}</T>}
+      {shown.filter((m) => m.id === 'fawry').map(methodRow)}
       {method === 'vf' && <Field label={t(lang, 'vfNumber')} value={vf} onChangeText={setVf} keyboard="phone-pad" placeholder="01XXXXXXXXX" ltr />}
       <View style={s.inline}>
         <Icon name="shield" size={15} color={C.muted} />

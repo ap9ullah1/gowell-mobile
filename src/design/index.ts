@@ -6,3 +6,5 @@
 export * from './components';
 export * from './patterns';
 export * from './media';
+export * from './payMarks';
+export * from './notifs';

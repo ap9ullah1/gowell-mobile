@@ -1,12 +1,12 @@
 /** THE ONE PLACE THE BRAND LIVES.
  *
- *  "FitPass" is a working name. When the real name and domain are chosen, change the values below and run
+ *  The product name is set here. When the name or domain changes, change the values below and run
  *  `npm run brand:apply` (it regenerates app/assets/brand.js and checks that nothing else hard-codes the old name).
  *
  *  Rules for everyone writing copy or code:
  *   - Visible text: write the token {{brand}} where the name goes ("Book with {{brand}}"). It becomes the
  *     Arabic or English name below, per language, in the website, the CMS rows, the emails and the apps.
- *   - Code that needs the name: import BRAND from @fitpass/core (backend: ../shared/core, apps: window.BRAND).
+ *   - Code that needs the name: import BRAND from @platform/core (backend: ../shared/core, apps: window.BRAND).
  *   - Never type the name itself in new code. `npm run brand:check` fails if it finds it. */
 export const BRAND = {
   /** What people read. Both languages can differ (for example a Latin logo name and an Arabic transliteration). */
@@ -17,10 +17,10 @@ export const BRAND = {
   logoLetter: "G",
   /** Text in front of the 6-digit code in the member's entry QR. The gym scanner accepts this prefix only. */
   qrPrefix: "GOWELL",
-  /** Domain used for demo/system e-mail addresses (no-reply@, admin@). Replace with the real domain when owned. */
-  emailDomain: "gowell.example",
-  /** The public website address, no trailing slash. Empty until a domain is bought: nothing links to it while empty. */
-  siteUrl: "",
+  /** The domain, used for system e-mail addresses (no-reply@, support@) and the demo admin. */
+  emailDomain: "gowell.best",
+  /** The public website address, no trailing slash. A deployment can override it with PUBLIC_SITE_URL (staging does). */
+  siteUrl: "https://gowell.best",
   /** Names this project used before. `npm run brand:check` flags any of them (and the current name) typed into code. */
   previousNames: ["FitPass","FLEXA"],
 };

@@ -19,7 +19,9 @@ export type RootRoutes = {
   Topup: { amount?: number; back?: 'book' | 'plans'; method?: 'card' | 'vf' | 'insta' | 'fawry' } | undefined;
   TopupResult: { id: string; back?: 'book' | 'plans'; url?: string };
   Plans: undefined;
+  Offers: undefined;
   Notifications: undefined;
+  NotificationSettings: undefined;
   EditProfile: undefined;
   Password: undefined;
   SavedGyms: undefined;

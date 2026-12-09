@@ -73,6 +73,9 @@ export function HomeScreen() {
           ? t(lang, 'bnLeftPct', { n: money(me.bundle.available, lang), pct: me.bundle.discountPct })
           : t(lang, 'plStripIndividual')}
       </Strip>
+      <Strip icon="tag" tone="warm" onPress={() => nav.navigate('Offers')}>
+        {t(lang, 'ofT')}
+      </Strip>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.chipsBar} contentContainerStyle={s.chips}>
         {filters.map((k) => (
           <Pressable

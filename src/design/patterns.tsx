@@ -43,13 +43,14 @@ export function IconButton({
   );
 }
 
-export function TopBar({ title, onBack, lang }: { title?: string; onBack?: () => void; lang: Lang }) {
+export function TopBar({ title, onBack, lang, right }: { title?: string; onBack?: () => void; lang: Lang; right?: React.ReactNode }) {
   return (
     <View style={s.topbar}>
       {onBack && <IconButton icon="back" mirrored onPress={onBack} label={t(lang, 'back')} />}
       <T w="bold" size={18} lines={1} style={{ flex: 1 }}>
         {title ?? ''}
       </T>
+      {right}
     </View>
   );
 }
@@ -147,6 +148,7 @@ export function GymCard({
     <Pressable style={s.gcard} onPress={onPress} accessibilityRole="button" accessibilityLabel={nm(g, lang)}>
       <Photo src={g.photos?.[0]} label={nm(g, lang)} style={{ height: 170 }}>
         <View style={s.tags}>
+          {!!g.sponsored && <Badge tone="info">{t(lang, 'sponsoredTag')}</Badge>}
           {!!g.offer && <Badge tone="warm" icon="tag">{t(lang, 'offerTag', { pct: g.offer.pct })}</Badge>}
           <Badge tone="dark">{t(lang, gymTypeKey(g))}</Badge>
         </View>

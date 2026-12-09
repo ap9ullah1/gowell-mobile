@@ -85,6 +85,7 @@ export function BookScreen() {
                 good
                 label={pay === 'bundle' ? t(lang, 'pkgDiscLine', { pct: quote.pct })
                   : quote.kind === 'offer' ? t(lang, 'offerLine', { pct: quote.pct })
+                  : quote.kind === 'welcome' ? t(lang, 'welcomeLine', { pct: quote.pct })
                   : t(lang, 'loyLine', { pct: quote.pct })}
                 value={`⁦−${money(quote.base - quote.you - quote.co, lang)}⁩`}
               />

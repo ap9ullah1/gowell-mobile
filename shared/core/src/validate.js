@@ -9,6 +9,8 @@ export const phoneFor = (country, x) => normPhone(x) || (country !== "EG" ? intl
 export const validEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) && e.length <= 120;
 /** Empty is fine (birthday is optional); otherwise a real date, not in the future, from 1930. */
 export const validBirthday = (v) => { if (!v) return true; if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false; const d = new Date(v + "T00:00:00Z"); return !isNaN(d) && d <= new Date() && d.getUTCFullYear() >= 1930; };
+/** 18 or older on the Cairo date `today` (YYYY-MM-DD). Empty passes (validBirthday and the form decide whether one is needed). */
+export const isAdult = (v, today) => !v || `${Number(v.slice(0, 4)) + 18}${v.slice(4)}` <= today;
 /** A map pin must fall inside Egypt's bounding box. */
 export const inEgypt = (la, ln) => Number.isFinite(la) && Number.isFinite(ln) && la >= 21.5 && la <= 31.9 && ln >= 24.5 && ln <= 37;
 export const validPassword = (p) => typeof p === "string" && p.length >= 8 && p.length <= 128;

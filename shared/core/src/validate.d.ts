@@ -6,3 +6,4 @@ export function validEmail(e: unknown): boolean;
 export function validBirthday(v: unknown): boolean;
 export function inEgypt(la: number, ln: number): boolean;
 export function validPassword(p: unknown): boolean;
+export function isAdult(v: unknown, today: string): boolean;

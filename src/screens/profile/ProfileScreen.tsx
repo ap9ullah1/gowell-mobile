@@ -21,7 +21,7 @@ type Open = '' | 'photo' | 'language' | 'logout';
 export function ProfileScreen() {
   const { lang, setLang, me, signOut, refreshMe } = useApp();
   const nav = useNav();
-  const { dialog, setDialog, busy, leave, remove } = useAccount();
+  const { dialog, setDialog, busy, leave, remove, left } = useAccount();
   const picture = usePhoto();
   const consent = useConsent();
   const copy = useExport();
@@ -134,6 +134,7 @@ export function ProfileScreen() {
           right={stats.unread ? <Badge tone="warm">{String(stats.unread)}</Badge> : undefined}
           onPress={() => nav.navigate('Notifications')}
         />
+        <ListRow icon="gear" chevron title={t(lang, 'ncSettings')} onPress={() => nav.navigate('NotificationSettings')} />
       </List>
 
       <Section>{t(lang, 'prPrefs')}</Section>
@@ -226,7 +227,12 @@ export function ProfileScreen() {
       </Sheet>
       <Sheet visible={dialog === 'delete'} title={t(lang, 'prDeleteQ')} onClose={() => setDialog('')}>
         <T color={C.muted} style={{ marginBottom: 12 }}>{t(lang, 'prDeleteTxt', { n: money(me.wallet, lang) })}</T>
-        <Btn kind="danger" title={t(lang, 'prDelete')} loading={busy} onPress={remove} />
+        <Btn kind="danger" title={t(lang, 'prDelete')} loading={busy} onPress={() => remove()} />
+        <Btn kind="ghost" title={t(lang, 'cancel')} onPress={() => setDialog('')} />
+      </Sheet>
+      <Sheet visible={dialog === 'giveup'} title={t(lang, 'prDeleteQ')} onClose={() => setDialog('')}>
+        <T color={C.muted} style={{ marginBottom: 12 }}>{t(lang, 'dlGive', { amount: String(left) })}</T>
+        <Btn kind="danger" title={t(lang, 'dlGiveYes')} loading={busy} onPress={() => remove(true)} />
         <Btn kind="ghost" title={t(lang, 'cancel')} onPress={() => setDialog('')} />
       </Sheet>
     </Screen>

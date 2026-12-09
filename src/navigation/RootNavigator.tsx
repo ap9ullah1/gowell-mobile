@@ -12,10 +12,14 @@ import { BookingDoneScreen } from '../screens/bookings/BookingDoneScreen';
 import { PassScreen } from '../screens/bookings/PassScreen';
 import { TopupScreen } from '../screens/wallet/TopupScreen';
 import { TopupResultScreen } from '../screens/wallet/TopupResultScreen';
+import { OffersScreen } from '../screens/offers/OffersScreen';
 import { PlansScreen } from '../screens/plans/PlansScreen';
 import { NotificationsScreen } from '../screens/notifications/NotificationsScreen';
 import { EditProfileScreen } from '../screens/profile/EditProfileScreen';
 import { PasswordScreen } from '../screens/profile/PasswordScreen';
+import { TermsGate } from '../features/auth/TermsGate';
+import { PushGate } from '../features/notifications/PushGate';
+import { NotificationSettingsScreen } from '../screens/notifications/NotificationSettingsScreen';
 import { SavedGymsScreen } from '../screens/saved/SavedGymsScreen';
 import { DevicesScreen } from '../screens/devices/DevicesScreen';
 import { CompanyScreen } from '../screens/company/CompanyScreen';
@@ -39,6 +43,8 @@ export function RootNavigator() {
   };
   return (
     <NavigationContainer ref={navRef} linking={linking} theme={navTheme} onReady={openInvite}>
+      <TermsGate />
+      <PushGate navRef={navRef} />
       <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }}>
         <Stack.Screen name="Tabs" component={TabNavigator} />
         {/* Swipe back only from the reading-start edge here, so a sideways swipe on the photos moves the photos. */}
@@ -49,7 +55,9 @@ export function RootNavigator() {
         <Stack.Screen name="Topup" component={TopupScreen} />
         <Stack.Screen name="TopupResult" component={TopupResultScreen} />
         <Stack.Screen name="Plans" component={PlansScreen} />
+        <Stack.Screen name="Offers" component={OffersScreen} />
         <Stack.Screen name="Notifications" component={NotificationsScreen} />
+        <Stack.Screen name="NotificationSettings" component={NotificationSettingsScreen} />
         <Stack.Screen name="EditProfile" component={EditProfileScreen} />
         <Stack.Screen name="Password" component={PasswordScreen} />
         <Stack.Screen name="SavedGyms" component={SavedGymsScreen} />

@@ -44,11 +44,14 @@ export function createClient({ baseUrl = "", token = "", fetch: f = globalThis.f
     login: (body) => call("login", { body }), logout: () => call("logout", { body: {} }),
     me: () => call("me"), setPhoto: (body) => call("setPhoto", { body }),
     savedGyms: (body) => call("savedGyms", { body }), devices: () => call("devices"), logoutOthers: () => call("logoutOthers", { body: {} }),
-    consent: (body) => call("consent", { body }), exportData: () => call("exportData"), gyms: () => call("gyms"), gymDays: (id) => call("gymDays", { params: { id } }),
+    consent: (body) => call("consent", { body }), exportData: () => call("exportData"), gyms: () => call("gyms"), offers: () => call("offers"), stopGymOffers: (body) => call("stopGymOffers", { body }), gymDays: (id) => call("gymDays", { params: { id } }),
     book: (body) => call("book", { body }), booking: (id) => call("booking", { params: { id } }),
     bookingCode: (id) => call("bookingCode", { params: { id } }), cancelBooking: (id) => call("cancelBooking", { params: { id }, body: {} }),
     topup: (body) => call("topup", { body }), payment: (id) => call("payment", { params: { id } }),
     bundles: () => call("bundles"), buyBundle: (id) => call("buyBundle", { params: { id }, body: {} }),
-    readNotifs: () => call("readNotifs", { body: {} }),
+    readNotifs: (body = {}) => call("readNotifs", { body }),
+    notifs: (query) => call("notifs", query ? { query } : {}), unread: () => call("unread"),
+    notifPrefs: () => call("notifPrefs"), setNotifPref: (body) => call("setNotifPref", { body }),
+    pushDevice: (body) => call("pushDevice", { body }), pushDeviceOff: (body) => call("pushDeviceOff", { body }),
   };
 }

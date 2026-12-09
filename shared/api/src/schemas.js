@@ -9,6 +9,7 @@ const Window = z.tuple([n, n]);
 
 /* ---------- gyms ---------- */
 export const Gym = z.object({
+  sponsored: z.boolean().optional(),
   id: z.string(), slug: z.string(), ar: z.string(), en: z.string(),
   type: z.enum(["mixed", "men", "women"]),
   area: L10n, address: L10n, lat: n.nullable(), lng: n.nullable(), km: n.nullable(), rating: n, reviews: n,
@@ -22,6 +23,10 @@ export const Gym = z.object({
   phone: z.string().nullable().optional(),
   ahead: n, capacity: n, desc: L10n,
   status: z.enum(["active", "pending", "suspended"]),
+  /** VIP gym (premium seller plan, live subscription): shows the VIP mark and the verified tick. */
+  vip: z.boolean().optional(),
+  /** Storefront logo (uploaded by the gym); null when none. */
+  logo: z.string().nullable().optional(),
 });
 export const DayState = z.enum(["ok", "closed", "gender", "past", "full"]);
 /** What one session costs, decided by the server (EGP): gym price, discount % and its kind (offer | loyalty | plan id | ""), company share, what the member pays. */
@@ -58,7 +63,13 @@ export const MemberBundle = z.object({
   status: z.string(), discountPct: n, commissionPct: n,
 });
 export const Bundle = z.object({ id: z.string(), ar: z.string(), en: z.string(), price: n, days: n, popular: z.boolean(), discountPct: n, commissionPct: n, membershipPlan: z.string() });
-export const Notif = z.object({ id: z.string(), k: z.string(), v: z.record(z.any()), at: n, read: z.boolean(), done: z.boolean(), declined: z.boolean() });
+export const Notif = z.object({
+  id: z.string(), k: z.string(), v: z.record(z.any()), at: n, read: z.boolean(), done: z.boolean(), declined: z.boolean(),
+  // From the catalogue (packages/core notifications.js); optional so older servers still pass.
+  cat: z.string().optional(), level: z.enum(["important", "normal", "silent", "inbox"]).optional(), open: z.string().optional(),
+});
+export const Unread = z.object({ total: n, byCat: z.record(n) });
+export const NotifPref = z.object({ cat: z.string(), push: z.boolean(), sound: z.boolean(), locked: z.boolean() });
 export const Payment = z.object({
   id: z.string(), method: z.enum(["card", "vf", "insta", "fawry"]), amount: n,
   status: z.enum(["pending", "succeeded", "failed", "expired"]), reason: z.string().nullable().optional(), ref: z.string().nullable().optional(), createdAt: n,
@@ -96,12 +107,22 @@ export const ConfigResponse = z.object({
   }),
   siteUrl: z.string(),
 });
-export const SessionResponse = z.object({ signedIn: z.boolean(), org: z.string().optional(), orgStatus: z.string().optional(), me: Me.optional() });
+export const SessionResponse = z.object({
+  signedIn: z.boolean(), org: z.string().optional(), orgStatus: z.string().optional(), me: Me.optional(),
+  /** RBAC (portal/admin only): resolved permission keys or the string "*" (owner all-access). Absent for members. */
+  permissions: z.union([z.array(z.string()), z.literal("*")]).optional(),
+});
 export const LoginResponse = z.object({ ok: z.literal(true), kind: z.enum(["member", "gym", "company", "admin"]), org: z.string(), orgStatus: z.string(), me: Me.optional(), token: z.string().optional() });
 export const VerifyResponse = z.object({ ok: z.literal(true), kind: z.string(), me: Me.optional(), token: z.string().optional() });
 export const OkResponse = z.object({ ok: z.literal(true) });
 export const MeResponse = z.object({ me: Me });
 export const GymsResponse = z.object({ gyms: z.array(Gym), booked: z.record(z.record(n)), today: z.string(), tomorrow: z.string(), serverTime: n });
+const OfferGym = z.object({ id: z.string(), slug: z.string(), ar: z.string(), en: z.string(), area: L10n, logo: z.string().nullable() });
+const Offer = z.object({
+  gym: OfferGym, kind: z.enum(["quiet", "welcome", "loyalty"]), pct: n,
+  nextDate: z.string().optional(), days: z.array(n).optional(), visits: n.optional(), period: z.enum(["week", "month"]).optional(), done: n.optional(),
+});
+export const OffersResponse = z.object({ offers: z.array(Offer), today: z.string(), serverTime: n });
 export const GymDaysResponse = z.object({ gym: Gym, days: z.array(GymDay), today: z.string(), serverTime: n, cancelFreeHours: n });
 export const BookResponse = z.object({ booking: Booking, me: Me });
 export const CancelResponse = z.object({ refunded: n, me: Me });
@@ -121,3 +142,8 @@ export const ExportResponse = z.object({
 export const BundlesResponse = z.object({ bundles: z.array(Bundle) });
 export const BuyResponse = z.object({ me: Me, bundle: MemberBundle });
 export const ErrorBody = z.object({ error: z.string(), requestId: z.string().optional() }).passthrough();
+
+/* Notification centre (2026-12-09) */
+export const NotifFeedResponse = z.object({ items: z.array(Notif), next: n.nullable(), unread: Unread });
+export const NotifReadResponse = OkResponse.extend({ unread: Unread.optional() });
+export const NotifPrefsResponse = z.object({ prefs: z.array(NotifPref) });

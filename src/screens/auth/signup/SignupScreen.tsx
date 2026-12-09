@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Banner, Btn, C, CheckRow, Chips, F, Field, Loading, Screen, Seg, SelectField, Sub, Title } from '../../../design';
@@ -159,7 +159,7 @@ export function SignupScreen() {
         {!!auth.errs.goal && <Text style={authStyles.errText}>{auth.errs.goal}</Text>}
       </View>
       <Field
-        label={`${t(lang, 'fBday')} (${t(lang, 'optional')})`}
+        label={t(lang, 'fBday')}
         value={auth.birthday}
         onChangeText={(v) => auth.setBirthday(formatBirthday(v))}
         keyboard="numeric"
@@ -169,7 +169,10 @@ export function SignupScreen() {
         hint={t(lang, 'bdayWhy')}
       />
       <CheckRow checked={auth.agree} onToggle={() => auth.setAgree(!auth.agree)} error={auth.errs.agree}>
-        {t(lang, 'agree')}
+        {t(lang, 'agreePre')}
+        <Text style={authStyles.link} onPress={() => Linking.openURL(`${API_BASE}/${lang}/terms/`)}>{t(lang, 'agreeTerms')}</Text>
+        {t(lang, 'agreeAnd')}
+        <Text style={authStyles.link} onPress={() => Linking.openURL(`${API_BASE}/${lang}/privacy/`)}>{t(lang, 'agreePriv')}</Text>
       </CheckRow>
       <Text style={authStyles.centerSmall}>
         {t(lang, 'haveAcc')}{' '}

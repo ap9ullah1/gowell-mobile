@@ -1,5 +1,5 @@
 /** Pure business rules and limits. The server is the only place that decides with them; screens may use them to explain or preview.
- *  FitPass works by SESSION: one booking = one entry on one day at one gym, at the gym's price for a session. There is no hour slot and no length. */
+ *  The platform works by SESSION: one booking = one entry on one day at one gym, at the gym's price for a session. There is no hour slot and no length. */
 export const LIMITS = { maxBookAhead: 14, qrSeconds: 20, priceMin: 20, priceMax: 1000, minTopupEgp: 50, maxTopupEgp: 20000, lateGraceMinutes: 20, capacityMax: 500 };
 export const GENDERS = ["male", "female"];
 export const GYM_TYPES = ["mixed", "men", "women"];

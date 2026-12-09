@@ -28,6 +28,8 @@ export type ApiClient = {
   exportData: () => Promise<any>;
   gyms: () => Promise<any>;
   gymDays: (id: string) => Promise<any>;
+  offers: () => Promise<any>;
+  stopGymOffers: (body: { gym: string }) => Promise<any>;
   book: (body: any) => Promise<any>;
   booking: (id: string) => Promise<any>;
   bookingCode: (id: string) => Promise<any>;
@@ -36,7 +38,13 @@ export type ApiClient = {
   payment: (id: string) => Promise<any>;
   bundles: () => Promise<any>;
   buyBundle: (id: string) => Promise<any>;
-  readNotifs: () => Promise<any>;
+  readNotifs: (body?: { ids?: string[]; cat?: string }) => Promise<any>;
+  notifs: (query?: Record<string, string>) => Promise<any>;
+  unread: () => Promise<any>;
+  notifPrefs: () => Promise<any>;
+  setNotifPref: (body: { cat: string; push?: boolean; sound?: boolean }) => Promise<any>;
+  pushDevice: (body: { token: string; platform: 'ios' | 'android'; lang: string }) => Promise<any>;
+  pushDeviceOff: (body: { token: string }) => Promise<any>;
 };
 export function createClient(opts: {
   baseUrl?: string;
