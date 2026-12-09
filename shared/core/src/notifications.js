@@ -31,6 +31,7 @@ export const NOTIF_CATEGORIES = [
   { id: "packages",     audience: "member",  icon: "crown",   tone: "accent", locked: false },
   { id: "company",      audience: "member",  icon: "bld",     tone: "info",   locked: false },
   { id: "offers",       audience: "member",  icon: "gift",    tone: "warm",   locked: false },
+  { id: "social",       audience: "member",  icon: "chat",    tone: "info",   locked: false },
   { id: "support",      audience: "member",  icon: "chat",    tone: "info",   locked: false },
   { id: "account",      audience: "member",  icon: "lock",    tone: "bad",    locked: true },
   { id: "visits",       audience: "gym",     icon: "ticket",  tone: "brand",  locked: false },
@@ -73,6 +74,10 @@ export const NOTIF_KINDS = {
   // member: offers
   nLoyalty:       { cat: "offers",   level: "silent",    open: "gym" },
   nCampaign:      { cat: "offers",   level: "silent",    open: "gym" },
+  // member: people (follow)
+  nFollow:         { cat: "social",   level: "normal",    open: "notifications" },
+  nFollowRequest:  { cat: "social",   level: "normal",    open: "notifications" },
+  nFollowAccepted: { cat: "social",   level: "silent",    open: "notifications" },
   // member: support and account
   nTicket:        { cat: "support",  level: "normal",    open: "support" },
   nPw:            { cat: "account",  level: "important", open: "profile" },

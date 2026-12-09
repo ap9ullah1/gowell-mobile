@@ -53,5 +53,15 @@ export function createClient({ baseUrl = "", token = "", fetch: f = globalThis.f
     notifs: (query) => call("notifs", query ? { query } : {}), unread: () => call("unread"),
     notifPrefs: () => call("notifPrefs"), setNotifPref: (body) => call("setNotifPref", { body }),
     pushDevice: (body) => call("pushDevice", { body }), pushDeviceOff: (body) => call("pushDeviceOff", { body }),
+    myProfile: () => call("myProfile"), updateMyProfile: (body) => call("updateMyProfile", { body }), checkHandle: (h) => call("checkHandle", { query: { h } }),
+    profile: (handle) => call("profile", { params: { handle } }),
+    followers: (handle, before) => call("followers", { params: { handle }, ...(before ? { query: { before } } : {}) }),
+    following: (handle, before) => call("following", { params: { handle }, ...(before ? { query: { before } } : {}) }),
+    follow: (handle) => call("follow", { params: { handle }, body: {} }), unfollow: (handle) => call("unfollow", { params: { handle } }),
+    block: (handle) => call("block", { params: { handle }, body: {} }), unblock: (handle) => call("unblock", { params: { handle } }),
+    mute: (handle) => call("mute", { params: { handle }, body: {} }), unmute: (handle) => call("unmute", { params: { handle } }),
+    followRequests: (before) => call("followRequests", before ? { query: { before } } : {}),
+    acceptRequest: (handle) => call("acceptRequest", { params: { handle }, body: {} }), declineRequest: (handle) => call("declineRequest", { params: { handle }, body: {} }),
+    removeFollower: (handle) => call("removeFollower", { params: { handle } }), blocks: () => call("blocks"), report: (body) => call("report", { body }),
   };
 }

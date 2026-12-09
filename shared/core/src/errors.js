@@ -8,6 +8,12 @@
  *            [] = never shown to a person (webhooks, guards, internal). A message is required for every audience listed.
  *  fields:   extra keys the JSON body carries next to `error`. */
 export const ERRORS = {
+  handle_taken: { status: [409], audience: ["member"] },
+  handle_invalid: { status: [422], audience: ["member"] },
+  handle_cooldown: { status: [409], audience: ["member"], fields: ["until"] },
+  profile_private: { status: [403], audience: ["member"] },
+  too_young: { status: [403], audience: ["member"] },
+  report_duplicate: { status: [409], audience: ["member"] },
   address_required: { status: [422], audience: ["portal"] },
   already_has_bundle: { status: [409], audience: ["member"] },
   already_in_company: { status: [409], audience: ["member"] },

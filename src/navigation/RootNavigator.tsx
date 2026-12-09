@@ -13,6 +13,8 @@ import { PassScreen } from '../screens/bookings/PassScreen';
 import { TopupScreen } from '../screens/wallet/TopupScreen';
 import { TopupResultScreen } from '../screens/wallet/TopupResultScreen';
 import { OffersScreen } from '../screens/offers/OffersScreen';
+import { PeopleScreen } from '../screens/people/PeopleScreen';
+import { PersonScreen } from '../screens/people/PersonScreen';
 import { PlansScreen } from '../screens/plans/PlansScreen';
 import { NotificationsScreen } from '../screens/notifications/NotificationsScreen';
 import { EditProfileScreen } from '../screens/profile/EditProfileScreen';
@@ -56,6 +58,8 @@ export function RootNavigator() {
         <Stack.Screen name="TopupResult" component={TopupResultScreen} />
         <Stack.Screen name="Plans" component={PlansScreen} />
         <Stack.Screen name="Offers" component={OffersScreen} />
+        <Stack.Screen name="People" component={PeopleScreen} />
+        <Stack.Screen name="Person" component={PersonScreen} />
         <Stack.Screen name="Notifications" component={NotificationsScreen} />
         <Stack.Screen name="NotificationSettings" component={NotificationSettingsScreen} />
         <Stack.Screen name="EditProfile" component={EditProfileScreen} />

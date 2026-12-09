@@ -127,6 +127,7 @@ export function ProfileScreen() {
           sub={me.bundle ? t(lang, 'bnLeftPct', { n: money(me.bundle.available, lang), pct: me.bundle.discountPct }) : t(lang, 'plStripIndividual')}
           onPress={() => nav.navigate('Plans')}
         />
+        <ListRow icon="user" chevron title={t(lang, 'ppT')} sub={t(lang, 'ppSub')} onPress={() => nav.navigate('People')} />
         <ListRow
           icon="bell"
           chevron

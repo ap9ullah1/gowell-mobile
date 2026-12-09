@@ -20,6 +20,8 @@ export type RootRoutes = {
   TopupResult: { id: string; back?: 'book' | 'plans'; url?: string };
   Plans: undefined;
   Offers: undefined;
+  People: undefined;
+  Person: { handle: string };
   Notifications: undefined;
   NotificationSettings: undefined;
   EditProfile: undefined;

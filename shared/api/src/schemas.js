@@ -147,3 +147,18 @@ export const ErrorBody = z.object({ error: z.string(), requestId: z.string().opt
 export const NotifFeedResponse = z.object({ items: z.array(Notif), next: n.nullable(), unread: Unread });
 export const NotifReadResponse = OkResponse.extend({ unread: Unread.optional() });
 export const NotifPrefsResponse = z.object({ prefs: z.array(NotifPref) });
+
+/* ---------- people (social layer, phase 1) ---------- */
+export const PersonHeader = z.object({ id: z.string().optional(), kind: z.enum(["person", "gym", "seller"]), handle: z.string(), displayName: z.string(), visibility: z.enum(["public", "followers", "private"]) });
+export const MyProfile = PersonHeader.extend({ bio: z.string(), followers: n, following: n, posts: n, canReel: z.boolean(), pendingRequests: n, handleChangeableAt: n });
+export const Relation = z.object({ following: z.boolean(), requested: z.boolean(), followsYou: z.boolean(), muted: z.boolean(), blocked: z.boolean() });
+/** access: "full" = the whole profile; "header" = name and handle only (follow to see more). A profile that is not visible answers 404. */
+export const PersonProfile = PersonHeader.extend({
+  you: z.boolean(), access: z.enum(["full", "header"]), followBack: z.boolean(), relation: Relation.nullable(),
+  bio: z.string().optional(), followers: n.optional(), following: n.optional(), posts: n.optional(),
+});
+export const PersonRow = PersonHeader.extend({ at: n, you: z.boolean().optional(), following: z.boolean().optional(), followsYou: z.boolean().optional(), followBack: z.boolean().optional() });
+export const PersonPage = z.object({ items: z.array(PersonRow), next: n.nullable() });
+export const BlockedList = z.object({ items: z.array(PersonHeader) });
+export const HandleCheck = z.object({ available: z.boolean(), reason: z.enum(["invalid", "taken"]).optional() });
+export const FollowStatus = z.object({ status: z.enum(["active", "requested", "none"]) });

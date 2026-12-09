@@ -1,6 +1,7 @@
 /** Every member-facing route, once: method, path, and the schema of a successful answer.
  *  The client (client.js) is built from this table and the backend contract test calls every row against a real server, so the two cannot drift.
  *  `:name` in a path is filled from `params`. All paths are under /api/v1. */
+import { z } from "zod";
 import * as S from "./schemas.js";
 
 export const ROUTES = {
@@ -36,4 +37,22 @@ export const ROUTES = {
   setNotifPref:   { method: "PUT",  path: "/api/v1/me/notification-prefs", response: S.NotifPrefsResponse },
   pushDevice:     { method: "POST", path: "/api/v1/me/devices",            response: S.OkResponse },
   pushDeviceOff:  { method: "POST", path: "/api/v1/me/devices/remove",     response: S.OkResponse },
+  myProfile:      { method: "GET",    path: "/api/v1/me/profile",                         response: S.MyProfile },
+  updateMyProfile:{ method: "PUT",    path: "/api/v1/me/profile",                         response: S.MyProfile },
+  checkHandle:    { method: "GET",    path: "/api/v1/handles/check",                       response: S.HandleCheck },
+  profile:        { method: "GET",    path: "/api/v1/profiles/:handle",                    response: S.PersonProfile },
+  followers:      { method: "GET",    path: "/api/v1/profiles/:handle/followers",          response: S.PersonPage },
+  following:      { method: "GET",    path: "/api/v1/profiles/:handle/following",          response: S.PersonPage },
+  follow:         { method: "POST",   path: "/api/v1/profiles/:handle/follow",             response: S.FollowStatus },
+  unfollow:       { method: "DELETE", path: "/api/v1/profiles/:handle/follow",             response: S.FollowStatus },
+  block:          { method: "POST",   path: "/api/v1/profiles/:handle/block",              response: z.object({ blocked: z.boolean() }) },
+  unblock:        { method: "DELETE", path: "/api/v1/profiles/:handle/block",              response: z.object({ blocked: z.boolean() }) },
+  mute:           { method: "POST",   path: "/api/v1/profiles/:handle/mute",               response: z.object({ muted: z.boolean() }) },
+  unmute:         { method: "DELETE", path: "/api/v1/profiles/:handle/mute",               response: z.object({ muted: z.boolean() }) },
+  followRequests: { method: "GET",    path: "/api/v1/me/follow-requests",                  response: S.PersonPage },
+  acceptRequest:  { method: "POST",   path: "/api/v1/me/follow-requests/:handle/accept",   response: S.OkResponse.passthrough() },
+  declineRequest: { method: "POST",   path: "/api/v1/me/follow-requests/:handle/decline",  response: S.OkResponse.passthrough() },
+  removeFollower: { method: "DELETE", path: "/api/v1/me/followers/:handle",                response: S.OkResponse.passthrough() },
+  blocks:         { method: "GET",    path: "/api/v1/me/blocks",                           response: S.BlockedList },
+  report:         { method: "POST",   path: "/api/v1/reports",                             response: S.OkResponse.passthrough() },
 };

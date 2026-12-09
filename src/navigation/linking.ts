@@ -14,6 +14,8 @@ export const linking: LinkingOptions<RootRoutes> = {
       Topup: 'topup',
       Plans: 'plans',
       Offers: 'offers',
+      People: 'people',
+      Person: 'u/:handle',
       Notifications: 'notifications',
       NotificationSettings: 'notifications/settings',
       Support: 'support',
