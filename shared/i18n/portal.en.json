@@ -1365,7 +1365,7 @@
  "secKind_lockout": "Locked out",
  "secKind_bad_invite": "Bad invitation",
  "secKind_session_revoked": "Sign-ins ended",
- "swT": "Go to",
+ "swT": "Social switches",
  "swMember": "Member app",
  "swPlace_gym": "Gym: {name}",
  "swPlace_company": "Company: {name}",
@@ -1851,5 +1851,14 @@
  "cmVerifyAsked": "The company asked for verification on {d}.",
  "cmPageHint": "The company edits its images, words and posts from its own portal. Verification is yours to grant.",
  "modRemove": "Remove",
- "modRemoveQ": "Remove this post or comment from the platform? Its page loses it from every list."
+ "modRemoveQ": "Remove this post or comment from the platform? Its page loses it from every list.",
+ "err_feature_off": "This feature is switched off for now. Please try again later.",
+ "swP": "Turn a social feature off for everyone at once, without a release. It takes effect immediately and every change is logged.",
+ "swFollow": "Following people and pages",
+ "swPosts": "Posting by gyms and companies",
+ "swComments": "Comments on posts",
+ "swLikes": "Likes on posts",
+ "swMinT": "Minimum app version",
+ "swMinP": "Phones running an older version see a clear \"please update\" screen. Leave empty for no minimum. Format: 1.2.3.",
+ "swMin": "Oldest version allowed"
 }

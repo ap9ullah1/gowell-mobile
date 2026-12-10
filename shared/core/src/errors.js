@@ -23,6 +23,7 @@ export const ERRORS = {
   verify_not_ready: { status: [409], audience: ["portal"], fields: ["missing"] },
   already_verified: { status: [409], audience: ["portal"] },
   comments_off: { status: [403], audience: ["member"] },
+  feature_off: { status: [503], audience: ["member", "portal"], fields: ["feature"] },
   rate_limited: { status: [429], audience: ["member", "portal"] },
   address_required: { status: [422], audience: ["portal"] },
   already_has_bundle: { status: [409], audience: ["member"] },

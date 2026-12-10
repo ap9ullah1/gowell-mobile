@@ -730,5 +730,8 @@
  "pgR_violence": "Violence",
  "pgR_fake": "Fake",
  "pgR_privacy": "Privacy",
- "pgR_other": "Other"
+ "pgR_other": "Other",
+ "err_feature_off": "This feature is switched off for now. Please try again later.",
+ "updT": "Please update the app",
+ "updP": "This version is no longer supported. Install the latest version from your app store to keep booking."
 }

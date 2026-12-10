@@ -106,6 +106,9 @@ export const ConfigResponse = z.object({
     example: z.object({ base: n, plans: z.array(z.object({ id: z.string(), you: n })) }).nullable(),
   }),
   siteUrl: z.string(),
+  /** Social kill switches (false = the admin switched it off) and the oldest app version still served ("" = none). */
+  features: z.object({ follow: z.boolean(), posts: z.boolean(), comments: z.boolean(), likes: z.boolean() }),
+  minAppVersion: z.string(),
 });
 export const SessionResponse = z.object({
   signedIn: z.boolean(), org: z.string().optional(), orgStatus: z.string().optional(), me: Me.optional(),

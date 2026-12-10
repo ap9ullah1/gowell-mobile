@@ -13,6 +13,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProvider, useApp } from './src/store';
 import { C, ErrorState, Loading, dirStyle, ToastProvider } from './src/design';
 import { RootNavigator } from './src/navigation/RootNavigator';
+import { UpdateGate } from './src/features/app/UpdateGate';
 import { AuthNavigator } from './src/screens/auth/AuthNavigator';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -24,6 +25,7 @@ function Root() {
       <StatusBar style="dark" />
       <ToastProvider>
         {!ready ? <Loading lang={lang} /> : me ? <RootNavigator /> : stranded ? <ErrorState lang={lang} onRetry={refreshAll} /> : <AuthNavigator />}
+        <UpdateGate />
       </ToastProvider>
     </View>
   );
