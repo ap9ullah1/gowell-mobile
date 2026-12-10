@@ -162,3 +162,20 @@ export const PersonPage = z.object({ items: z.array(PersonRow), next: n.nullable
 export const BlockedList = z.object({ items: z.array(PersonHeader) });
 export const HandleCheck = z.object({ available: z.boolean(), reason: z.enum(["invalid", "taken"]).optional() });
 export const FollowStatus = z.object({ status: z.enum(["active", "requested", "none"]) });
+
+/* ---------- gym and company pages: posts, likes, comments, links (2026-12-10) ---------- */
+export const PageIdentity = z.object({ id: z.string(), kind: z.enum(["gym", "company", "person", "seller"]), handle: z.string(), orgId: z.string(), name: z.object({ ar: z.string(), en: z.string() }), logo: z.string(), verified: z.boolean(), slug: z.string() });
+export const OrgLink = z.object({ id: n, type: z.string(), value: z.string(), label: z.string(), audience: z.string(), href: z.string() });
+export const PostView = z.object({
+  id: z.string(), at: n, editedAt: n.nullable(), body: z.string(), photos: z.array(z.string()), likes: n, comments: n, commentsOn: z.boolean(), liked: z.boolean().nullable(), author: PageIdentity,
+});
+export const PostPage = z.object({ items: z.array(PostView), next: n.nullable() });
+/** A page's public face. gym: cover, area, photos; company: cover, photos, tagline, industry, employeesOnPlatform. Both: links this viewer may see. */
+export const PageView = PageIdentity.extend({ bio: z.object({ ar: z.string(), en: z.string() }), followers: n, posts: n, links: z.array(OrgLink), cover: z.string(), photos: z.array(z.string()) }).passthrough();
+export const PageResponse = z.object({ page: PageView, relation: z.object({ following: z.boolean(), muted: z.boolean() }) });
+export const PageHandle = z.object({ handle: z.string(), followers: n, posts: n });
+export const LikeResponse = z.object({ liked: z.boolean(), likes: n });
+export const CommentView = z.object({ id: z.string(), parentId: z.string().nullable(), body: z.string(), at: n, handle: z.string(), name: z.string(), mine: z.boolean() });
+export const CommentPage = z.object({ items: z.array(CommentView), next: n.nullable() });
+export const CommentResponse = z.object({ comment: CommentView });
+export const LinksResponse = z.object({ links: z.array(OrgLink) });

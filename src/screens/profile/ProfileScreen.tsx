@@ -86,6 +86,7 @@ export function ProfileScreen() {
           sub={[me.gender && t(lang, me.gender), me.phone && `⁦${me.phone}⁩`].filter(Boolean).join(' · ')}
           onPress={() => nav.navigate('EditProfile')}
         />
+        <ListRow icon="heart" chevron title={t(lang, 'pgFeedRow')} sub={t(lang, 'pgFeedRowSub')} onPress={() => nav.navigate('Feed')} />
         <ListRow icon="lock" chevron title={t(lang, 'prPassword')} onPress={() => nav.navigate('Password')} />
         {saved.supported && <ListRow icon="phone" chevron title={t(lang, 'dvTitle')} onPress={() => nav.navigate('Devices')} />}
         {co ? (

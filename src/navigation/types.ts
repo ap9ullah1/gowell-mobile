@@ -22,6 +22,8 @@ export type RootRoutes = {
   Offers: undefined;
   People: undefined;
   Person: { handle: string };
+  Page: { handle: string };
+  Feed: undefined;
   Notifications: undefined;
   NotificationSettings: undefined;
   EditProfile: undefined;

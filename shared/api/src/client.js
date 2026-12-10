@@ -63,5 +63,12 @@ export function createClient({ baseUrl = "", token = "", fetch: f = globalThis.f
     followRequests: (before) => call("followRequests", before ? { query: { before } } : {}),
     acceptRequest: (handle) => call("acceptRequest", { params: { handle }, body: {} }), declineRequest: (handle) => call("declineRequest", { params: { handle }, body: {} }),
     removeFollower: (handle) => call("removeFollower", { params: { handle } }), blocks: () => call("blocks"), report: (body) => call("report", { body }),
+    pageFor: (kind, key) => call("pageFor", { params: { kind, key } }), page: (handle) => call("page", { params: { handle } }),
+    pagePosts: (handle, before) => call("pagePosts", { params: { handle }, ...(before ? { query: { before } } : {}) }),
+    feed: (before) => call("feed", before ? { query: { before } } : {}),
+    likePost: (id) => call("likePost", { params: { id }, body: {} }), unlikePost: (id) => call("unlikePost", { params: { id } }),
+    postComments: (id, after) => call("postComments", { params: { id }, ...(after ? { query: { after } } : {}) }), addComment: (id, body) => call("addComment", { params: { id }, body }),
+    deleteComment: (id) => call("deleteComment", { params: { id } }),
+    gymLinks: (slug) => call("gymLinks", { params: { slug } }), companyLinks: () => call("companyLinks"),
   };
 }

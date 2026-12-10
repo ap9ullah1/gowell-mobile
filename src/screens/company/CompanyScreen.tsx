@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import { StyleSheet, View } from 'react-native';
 import { Btn, C, Card, Field, Icon, Screen, T, BrushChip, TopBar } from '../../design';
 import { t } from '../../i18n';
 import type { RootRoutes } from '../../navigation/types';
 import { companyLeft, nm } from '../../format';
+import { client } from '../../api';
 import { useJoinCompany } from '../../features/company/useJoinCompany';
 
 /* ================= Join a company (web SCREENS["join-company"]) ================= */
@@ -12,6 +13,10 @@ export function CompanyScreen() {
   const given = useRoute<RouteProp<RootRoutes, 'Company'>>().params?.code;
   const { lang, me, nav, code, setCode, err, busy, join } = useJoinCompany(given);
 
+  /* The company's page (follow, posts) and the links it shares with its employees. */
+  const [handle, setHandle] = useState<string | null>(null);
+  const coId = me?.company?.id;
+  useEffect(() => { if (coId) client.pageFor('company', coId).then((h) => setHandle(h.handle)).catch(() => {}); }, [coId]);
   if (!me) return null;
   const back = () => (nav.canGoBack() ? nav.goBack() : nav.navigate('Tabs'));
 
@@ -37,6 +42,7 @@ export function CompanyScreen() {
             <T size={14}>{t(lang, 'coStrip', { co: nm(me.company, lang), share: me.company.share, left: companyLeft(me), cap: me.company.cap })}</T>
             <T size={13} color={C.muted}>{t(lang, 'jPrivacy')}</T>
           </Card>
+          {!!handle && <Btn kind="secondary" icon="bld" title={t(lang, 'pgCoPage')} style={{ marginTop: 12 }} onPress={() => nav.navigate('Page', { handle })} />}
         </>
       ) : (
         <>

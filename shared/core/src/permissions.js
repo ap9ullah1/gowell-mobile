@@ -42,6 +42,7 @@ export const PERMISSIONS = {
   GYM_PAYOUTS:   "gym:payouts",
   GYM_SHOP:      "gym:shop",
   GYM_TEAM:      "gym:team",
+  GYM_POSTS:     "gym:posts",
 
   // Company org — the company portal /company/*
   CO_DASHBOARD: "co:dashboard",
@@ -52,6 +53,7 @@ export const PERMISSIONS = {
   CO_PROFILE:   "co:profile",
   CO_SHOP:      "co:shop",
   CO_TEAM:      "co:team",
+  CO_POSTS:     "co:posts",
 };
 
 /** Permissions grouped for the roles-builder UI (admin/settings/roles). Keep ids kebab-case; labels in both languages. */
@@ -65,11 +67,11 @@ export const PERMISSION_GROUPS = [
   ] },
   { id: "gym", scope: "gym", label: { ar: "بوابة الجيم", en: "Gym portal" }, keys: [
     PERMISSIONS.GYM_DASHBOARD, PERMISSIONS.GYM_CHECKIN, PERMISSIONS.GYM_BOOKINGS, PERMISSIONS.GYM_PRICING,
-    PERMISSIONS.GYM_HOURS, PERMISSIONS.GYM_PROFILE, PERMISSIONS.GYM_PAYOUTS, PERMISSIONS.GYM_SHOP, PERMISSIONS.GYM_TEAM,
+    PERMISSIONS.GYM_HOURS, PERMISSIONS.GYM_PROFILE, PERMISSIONS.GYM_PAYOUTS, PERMISSIONS.GYM_SHOP, PERMISSIONS.GYM_TEAM, PERMISSIONS.GYM_POSTS,
   ] },
   { id: "company", scope: "company", label: { ar: "بوابة الشركة", en: "Company portal" }, keys: [
     PERMISSIONS.CO_DASHBOARD, PERMISSIONS.CO_EMPLOYEES, PERMISSIONS.CO_VISITS, PERMISSIONS.CO_BILLING,
-    PERMISSIONS.CO_RULES, PERMISSIONS.CO_PROFILE, PERMISSIONS.CO_SHOP, PERMISSIONS.CO_TEAM,
+    PERMISSIONS.CO_RULES, PERMISSIONS.CO_PROFILE, PERMISSIONS.CO_SHOP, PERMISSIONS.CO_TEAM, PERMISSIONS.CO_POSTS,
   ] },
 ];
 

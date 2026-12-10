@@ -3,6 +3,7 @@ import { Linking, Pressable, StyleSheet, View, useWindowDimensions } from 'react
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Btn, C, Card, ErrorState, Icon, Loading, R, Screen, T, Badge, EmptyBlock, IconButton, Photo, Rating, Section, Strip, TopBar, gymTypeKey, patterns, Pager, PhotoViewer, SaveButton } from '../../design';
 import { t, tList } from '../../i18n';
+import { client } from '../../api';
 import { useGymQuote } from '../../features/gym/useGymQuote';
 import { useSaved } from '../../features/saved/useSaved';
 import { useApp } from '../../store';
@@ -29,6 +30,15 @@ export function GymScreen() {
   const ok = !!g && !!me && visibleTo(g, me.gender);
   /* The member's own price comes from the server (first bookable day: discount, company share, package). */
   const mine = useGymQuote(id, ok, me?.bundle?.id, me?.company?.id);
+  /* The gym's page (follow, posts) and the contact links this member may see; the server filters by audience. */
+  const [page, setPage] = useState<{ handle: string; followers: number; posts: number } | null>(null);
+  const [links, setLinks] = useState<Array<{ id: number; type: string; label: string; href: string }>>([]);
+  useEffect(() => {
+    let live = true;
+    client.pageFor('gym', id).then((h) => live && setPage(h)).catch(() => {});
+    client.gymLinks(id).then((r) => live && setLinks(r.links)).catch(() => {});
+    return () => { live = false; };
+  }, [id]);
 
   const load = useCallback(async () => {
     setLoadFailed(false);
@@ -117,8 +127,24 @@ export function GymScreen() {
             <Badge tone={open ? 'ok' : 'bad'}>{t(lang, open ? 'openNow' : 'closed')}</Badge>
           </View>
           {!!nm(g.desc, lang) && <T color={C.muted} style={{ marginBottom: 12 }}>{nm(g.desc, lang)}</T>}
-          {!!g.phone && (
-            <Btn small kind="secondary" icon="phone" title={`${t(lang, 'callGym')} ${g.phone}`} onPress={() => Linking.openURL(`tel:${g.phone}`)} />
+          {links.length > 0 && (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+              {links.map((l) => (
+                <Btn key={l.id} small kind="secondary" icon={l.type === 'phone' ? 'phone' : l.type === 'email' ? 'mail' : l.type === 'whatsapp' ? 'chat' : 'globe'} title={l.label || l.type} onPress={() => Linking.openURL(l.href)} />
+              ))}
+            </View>
+          )}
+          {!!page && (
+            <Card style={{ marginBottom: 12 }}>
+              <Pressable onPress={() => nav.navigate('Page', { handle: page.handle })} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <Icon name="heart" size={20} color={C.brand} />
+                <View style={{ flex: 1 }}>
+                  <T w="bold">{t(lang, 'pgViewPage')}</T>
+                  <T size={13} color={C.muted}>{`${page.followers} ${t(lang, 'pgFollowers')} · ${page.posts} ${t(lang, 'pgPostsN')}`}</T>
+                </View>
+                <Icon name="chev" size={16} color={C.muted} />
+              </Pressable>
+            </Card>
           )}
 
           <Card>

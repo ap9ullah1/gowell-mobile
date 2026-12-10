@@ -2,7 +2,7 @@ import * as Linking from 'expo-linking';
 import type { LinkingOptions } from '@react-navigation/native';
 import type { RootRoutes } from './types';
 
-/** gowell://gym/<id>, /pass/<id>, /bookings, /wallet, /topup, /plans, /notifications, /support, /company?code= */
+/** gowell://gym/<id>, /pass/<id>, /bookings, /wallet, /topup, /plans, /notifications, /support, /company?code=, /p/<handle> (a gym or company page), /feed */
 export const linking: LinkingOptions<RootRoutes> = {
   prefixes: [Linking.createURL('/'), 'gowell://'],
   config: {
@@ -16,6 +16,8 @@ export const linking: LinkingOptions<RootRoutes> = {
       Offers: 'offers',
       People: 'people',
       Person: 'u/:handle',
+      Page: 'p/:handle',
+      Feed: 'feed',
       Notifications: 'notifications',
       NotificationSettings: 'notifications/settings',
       Support: 'support',
