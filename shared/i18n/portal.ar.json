@@ -1863,5 +1863,10 @@
  "swMin": "أقدم إصدار مسموح",
  "sGymPostComment": "تعليق جديد على أحد منشوراتك",
  "sCoPostComment": "تعليق جديد على أحد منشوراتك",
- "pstFollower1": "متابع واحد"
+ "pstFollower1": "متابع واحد",
+ "modR_auto": "اتحجز تلقائيًا",
+ "modAuto_contact": "رقم تليفون",
+ "modAuto_link": "لينك",
+ "modAuto_payment": "طلب دفع",
+ "modApprove": "موافقة"
 }

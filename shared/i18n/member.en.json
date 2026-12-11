@@ -780,5 +780,6 @@
  "pgMoreComments": "View more comments",
  "pgFollower": "follower",
  "pgPost1": "post",
- "ppFollower": "Follower"
+ "ppFollower": "Follower",
+ "pgHeld": "Your comment is being checked and will appear once it is approved."
 }

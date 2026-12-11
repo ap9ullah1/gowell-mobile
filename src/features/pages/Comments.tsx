@@ -53,6 +53,7 @@ export function Comments({ postId, onCount }: { postId: string; onCount: (d: num
     setBusy(true);
     try {
       const r = await client.addComment(postId, { body: v, ...(replyTo ? { parentId: replyTo.id } : {}) });
+      if (r.comment.held) { setText(''); setReplyTo(null); toast(t(lang, 'pgHeld')); setBusy(false); return; }
       setRows((x) => {
         const list = x ?? [];
         return replyTo ? list.map((c) => (c.id === replyTo.id ? { ...c, replies: c.replies.concat(r.comment) } : c)) : list.concat(r.comment);

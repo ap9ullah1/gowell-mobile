@@ -1863,5 +1863,10 @@
  "swMin": "Oldest version allowed",
  "sGymPostComment": "New comment on one of your posts",
  "sCoPostComment": "New comment on one of your posts",
- "pstFollower1": "1 follower"
+ "pstFollower1": "1 follower",
+ "modR_auto": "Held automatically",
+ "modAuto_contact": "phone number",
+ "modAuto_link": "link",
+ "modAuto_payment": "payment request",
+ "modApprove": "Approve"
 }
