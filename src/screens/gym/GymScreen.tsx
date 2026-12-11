@@ -161,10 +161,11 @@ export function GymScreen() {
                 <T w="bold" size={22}>{money(mine.bundle.you, lang)}</T>
               </View>
             )}
-            {!!mine && mine.price.you !== g.price && (
+            {/* One "you pay" only: with a package the package price above is it (as on the website). */}
+            {!!mine && !mine.bundle && mine.price.you !== g.price && (
               <View style={s.line}>
                 <T color={C.muted}>{`${t(lang, 'youPay')} · ${dateLabel(mine.date, lang)}`}</T>
-                <T w="bold" size={mine.bundle ? 15 : 22}>{money(mine.price.you, lang)}</T>
+                <T w="bold" size={22}>{money(mine.price.you, lang)}</T>
               </View>
             )}
             {!!packages.length && (

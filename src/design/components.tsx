@@ -860,6 +860,8 @@ const styles = StyleSheet.create({
   btnSm: { minHeight: theme.control.buttonSm, borderRadius: 12, paddingHorizontal: 14 },
   btnAuto: { alignSelf: 'flex-start' },
   btnPrimary: {
+    /* A solid colour under the gradient, so iOS can draw the shadow cheaply. */
+    backgroundColor: C.orange,
     borderWidth: 1,
     borderColor: 'rgba(20,59,0,0.32)',
     shadowColor: C.orange,
