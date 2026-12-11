@@ -40,7 +40,7 @@ export function ProfileScreen() {
   };
 
   return (
-    <Screen tab header={<TopBar lang={lang} title={t(lang, 'prTitle')} />} onRefresh={refreshMe}>
+    <Screen tab header={<TopBar lang={lang} title={t(lang, 'prTitle')} onBack={() => nav.navigate('Tabs', { screen: 'Home' })} />} onRefresh={refreshMe}>
       <View style={s.head}>
         <View>
           <Avatar

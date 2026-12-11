@@ -30,7 +30,7 @@ export function WalletScreen() {
   const icon = (x: any) => (x.amount > 0 ? (x.k === 'txRefund' ? 'back' : 'plus') : x.k === 'txPlan' ? 'crown' : 'ticket');
 
   return (
-    <Screen tab header={<TopBar lang={lang} title={t(lang, 'tWallet')} />} onRefresh={refreshMe}>
+    <Screen tab header={<TopBar lang={lang} title={t(lang, 'tWallet')} onBack={() => nav.navigate('Tabs', { screen: 'Home' })} />} onRefresh={refreshMe}>
       <BalanceCard
         label={t(lang, 'wBal')}
         amount={money(me.wallet, lang)}

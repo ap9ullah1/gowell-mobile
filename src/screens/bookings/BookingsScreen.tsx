@@ -19,7 +19,7 @@ export function BookingsScreen() {
   if (!me) return null;
 
   return (
-    <Screen tab header={<TopBar lang={lang} title={t(lang, 'tBookings')} />} onRefresh={refreshMe}>
+    <Screen tab header={<TopBar lang={lang} title={t(lang, 'tBookings')} onBack={() => nav.navigate('Tabs', { screen: 'Home' })} />} onRefresh={refreshMe}>
       <View style={{ marginBottom: 14 }}>
         <Seg
           options={[
