@@ -7,10 +7,10 @@ import { errText, t } from '../../i18n';
 import { useApp } from '../../store';
 import { nm } from '../../format';
 import { useNav, type RootRoutes } from '../../navigation/types';
+import { linkIcon, linkTitle } from '../../features/pages/links';
 import { PostCard } from '../../features/pages/PostCard';
 import type { PageResponse, PostView } from '../../../shared/api/src/index.js';
 
-const LINK_ICON: Record<string, string> = { whatsapp: 'chat', phone: 'phone', email: 'mail', website: 'globe' };
 
 /** A gym's or a company's page: cover, logo, name with the verified tick, the numbers, Follow, links the viewer may see, and tabs for posts, about and photos.
  *  Everything (counts, who may see which link, who is verified) comes from the server. */
@@ -73,7 +73,7 @@ export function PageScreen() {
       {p.links.length > 0 && (
         <View style={s.links}>
           {p.links.map((l) => (
-            <Btn key={l.id} small kind="secondary" icon={LINK_ICON[l.type] || 'globe'} title={l.label || l.type} onPress={() => Linking.openURL(l.href)} />
+            <Btn key={l.id} small kind="secondary" icon={linkIcon(l.type)} title={linkTitle(l, lang)} onPress={() => Linking.openURL(l.href)} />
           ))}
         </View>
       )}

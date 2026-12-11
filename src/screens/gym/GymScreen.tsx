@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Btn, C, Card, ErrorState, Icon, Loading, R, Screen, T, Badge, EmptyBlock, IconButton, Photo, Rating, Section, Strip, TopBar, gymTypeKey, patterns, Pager, PhotoViewer, SaveButton } from '../../design';
 import { t, tList } from '../../i18n';
 import { client } from '../../api';
+import { linkIcon, linkTitle } from '../../features/pages/links';
 import { useGymQuote } from '../../features/gym/useGymQuote';
 import { useSaved } from '../../features/saved/useSaved';
 import { useApp } from '../../store';
@@ -130,7 +131,7 @@ export function GymScreen() {
           {links.length > 0 && (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
               {links.map((l) => (
-                <Btn key={l.id} small kind="secondary" icon={l.type === 'phone' ? 'phone' : l.type === 'email' ? 'mail' : l.type === 'whatsapp' ? 'chat' : 'globe'} title={l.label || l.type} onPress={() => Linking.openURL(l.href)} />
+                <Btn key={l.id} small kind="secondary" icon={linkIcon(l.type)} title={linkTitle(l, lang)} onPress={() => Linking.openURL(l.href)} />
               ))}
             </View>
           )}

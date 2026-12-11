@@ -77,7 +77,7 @@ export function PostCard({ post, withAuthor, onOpenAuthor }: { post: PostView; w
           </Pressable>
         )}
         <Pressable style={[s.act, { marginStart: 'auto' }]} onPress={report} accessibilityRole="button" accessibilityLabel={t(lang, 'pgReport')}>
-          <Icon name="help" size={18} color={C.muted} />
+          <T size={12} color={C.muted}>{t(lang, 'pgReport')}</T>
         </Pressable>
       </View>
       {open && (
