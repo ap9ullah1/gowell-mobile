@@ -62,7 +62,7 @@ export function PageScreen() {
       </View>
       <View style={s.nameRow}>
         <T w="bold" size={24} lines={2} style={{ flexShrink: 1 }}>{name}</T>
-        {p.verified && <View style={s.tick} accessibilityLabel={t(lang, 'pgVerified')}><Icon name="check" size={14} color="#fff" strokeWidth={3} /></View>}
+        {p.verified && <View style={s.tick} accessibilityLabel={t(lang, 'pgVerified')}><Icon name="check" size={14} color={C.bg} strokeWidth={3} /></View>}
       </View>
       {!!tagline && <T color={C.muted}>{tagline}</T>}
       <View style={s.stats}>

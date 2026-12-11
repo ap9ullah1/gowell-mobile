@@ -67,8 +67,8 @@ export function PostCard({ post, withAuthor, onOpenAuthor }: { post: PostView; w
       )}
       <View style={s.bar}>
         <Pressable style={s.act} onPress={like} accessibilityRole="button" accessibilityState={{ selected: liked }}>
-          <Icon name={liked ? 'heartOn' : 'heart'} size={20} color={liked ? C.bad : C.muted} />
-          <T size={14} color={liked ? C.bad : C.muted}>{likes}</T>
+          <Icon name={liked ? 'heartOn' : 'heart'} size={20} color={liked ? C.wish : C.muted} />
+          <T size={14} color={liked ? C.wish : C.muted}>{likes}</T>
         </Pressable>
         {post.commentsOn && (
           <Pressable style={s.act} onPress={toggle} accessibilityRole="button" accessibilityLabel={t(lang, 'pgComments')}>
