@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { client, raw } from '../../api';
 import { errText, t } from '../../i18n';
@@ -25,6 +25,7 @@ export function usePlans() {
   const [gymSlug, setGymSlug] = useState<string | null>(null);
   const [n, setN] = useState(8);
   const [quote, setQuote] = useState<QuoteData | null>(null);
+  const wanted = useRef('');
 
   const pickable = useMemo(
     () => gyms.filter((g: any) => g.slug && g.price > 0).slice().sort((a: any, b: any) => a.price - b.price || String(a.en).localeCompare(String(b.en))),
@@ -40,9 +41,10 @@ export function usePlans() {
   }, []);
   const loadQuote = useCallback(async (g: string | null, count: number) => {
     if (!g) return;
+    wanted.current = `${g}:${count}`;
     try {
       const q = (await raw('GET', `/public/plans/quote?gym=${encodeURIComponent(g)}&n=${count}`)) as QuoteData;
-      setQuote((prev) => (prev && prev.gym.slug === g && prev.n === count ? prev : q));
+      if (wanted.current === `${g}:${count}`) setQuote(q);
     } catch { /* keep the numbers already shown */ }
   }, []);
 

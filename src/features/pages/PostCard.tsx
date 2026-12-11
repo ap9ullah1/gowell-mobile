@@ -6,7 +6,7 @@ import { Photo } from '../../design';
 import { client } from '../../api';
 import { errText, t } from '../../i18n';
 import { useApp } from '../../store';
-import { nm } from '../../format';
+import { autoDir, nm, shortDay } from '../../format';
 import type { PostView } from '../../../shared/api/src/index.js';
 
 const REASONS = ['spam', 'harassment', 'nudity', 'violence', 'fake', 'privacy', 'other'];
@@ -40,11 +40,11 @@ export function PostCard({ post, withAuthor, onOpenAuthor }: { post: PostView; w
           <Avatar src={a.logo} name={nm(a.name, lang)} size={40} />
           <View style={{ flex: 1 }}>
             <View style={s.nameRow}><T w="bold" size={15} lines={1}>{nm(a.name, lang)}</T>{a.verified && <Icon name="check" size={14} color={C.brand} strokeWidth={3} />}</View>
-            <T size={12} color={C.muted}>{new Date(post.at).toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short' })}</T>
+            <T size={12} color={C.muted}>{shortDay(post.at, lang)}</T>
           </View>
         </Pressable>
       )}
-      {!!post.body && <T style={s.body}>{post.body}</T>}
+      {!!post.body && <T style={[s.body, autoDir(post.body)]}>{post.body}</T>}
       {post.photos.length > 0 && (
         <View style={s.photos}>
           {post.photos.slice(0, 4).map((p, i) => (

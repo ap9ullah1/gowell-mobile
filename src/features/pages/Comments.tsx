@@ -4,7 +4,7 @@ import { Avatar, C, Icon, T, dirInput, useToast } from '../../design';
 import { client } from '../../api';
 import { errText, t } from '../../i18n';
 import { useApp } from '../../store';
-import { ago } from '../../format';
+import { ago, autoDir } from '../../format';
 import type { CommentBase, CommentView } from '../../../shared/api/src/index.js';
 
 /** The comment thread, the way Instagram draws it: a face, the name and text together, the time with Reply, a heart on the side, and replies under their comment.
@@ -17,13 +17,22 @@ export function Comments({ postId, onCount }: { postId: string; onCount: (d: num
   const [busy, setBusy] = useState(false);
   const [replyTo, setReplyTo] = useState<{ id: string; name: string } | null>(null);
   const [open, setOpen] = useState<Record<string, boolean>>({});
+  const [next, setNext] = useState<number | null>(null);
 
   useEffect(() => {
     let live = true;
-    client.postComments(postId).then((r) => live && setRows(r.items)).catch((e) => { if (live) { toast(errText(lang, e)); setRows([]); } });
+    client.postComments(postId).then((r) => { if (live) { setRows(r.items); setNext(r.next); } }).catch((e) => { if (live) { toast(errText(lang, e)); setRows([]); } });
     return () => { live = false; };
   }, [postId, lang, toast]);
 
+  const more = async () => {
+    if (!next) return;
+    try {
+      const r = await client.postComments(postId, next);
+      setRows((x) => (x ?? []).concat(r.items.filter((c) => !(x ?? []).some((y) => y.id === c.id))));
+      setNext(r.next);
+    } catch (e) { toast(errText(lang, e)); }
+  };
   const patch = (id: string, fn: (c: CommentBase) => CommentBase) =>
     setRows((x) => (x ?? []).map((c) => (c.id === id ? { ...c, ...fn(c) } : { ...c, replies: c.replies.map((r) => (r.id === id ? fn(r) : r)) })));
   const like = async (c: CommentBase) => {
@@ -58,7 +67,7 @@ export function Comments({ postId, onCount }: { postId: string; onCount: (d: num
     <View key={c.id} style={[s.row, top && s.reply]}>
       <Avatar src={c.avatar} name={c.name} size={top ? 26 : 34} />
       <View style={s.body}>
-        <T size={14}><T w="bold" size={14}>{c.name} </T>{c.body}</T>
+        <T size={14} style={autoDir(c.body)}><T w="bold" size={14}>{c.name} </T>{c.body}</T>
         <View style={s.meta}>
           <T size={12} color={C.muted}>{ago(c.at, lang)}</T>
           <Pressable onPress={() => setReplyTo({ id: (top ?? (c as CommentView)).id, name: c.name })} accessibilityRole="button">
@@ -93,6 +102,11 @@ export function Comments({ postId, onCount }: { postId: string; onCount: (d: num
     <View style={s.wrap}>
       {rows && rows.length === 0 && <T size={13} color={C.muted}>{t(lang, 'pgNoComments')}</T>}
       {(rows ?? []).map((c) => row(c, null))}
+      {!!next && (
+        <Pressable onPress={more} accessibilityRole="button">
+          <T w="bold" size={13} color={C.muted}>{t(lang, 'pgMoreComments')}</T>
+        </Pressable>
+      )}
       {!!replyTo && (
         <View style={s.chip}>
           <T size={13} color={C.muted} style={{ flex: 1 }}>{t(lang, 'pgReplyingTo', { n: replyTo.name })}</T>

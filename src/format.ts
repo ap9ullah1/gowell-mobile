@@ -33,6 +33,13 @@ export const rng = (a: number, b: number, lang: Lang) => `⁨${fmtH(a, lang)}⁩
 export const winTxt = (ws: [number, number][], lang: Lang) => ws.map(([a, b]) => rng(a, b, lang)).join(' / ');
 
 export const todayKey = (ts = Date.now()) => cairo(ts).date;
+/** A short day like "10 Dec", always with Western digits. */
+export const shortDay = (ms: number, lang: Lang) => date(new Date(ms), lang, { day: 'numeric', month: 'short' });
+/** Text a person wrote (a post, a comment, a message) reads in its own direction, not the screen's: the first letter decides. */
+export const autoDir = (s: string): { writingDirection: 'rtl' | 'ltr' } => {
+  const first = /[A-Za-z\u0590-\u08FF]/.exec(s || '')?.[0] ?? '';
+  return { writingDirection: first && first.charCodeAt(0) >= 0x0590 ? 'rtl' : 'ltr' };
+};
 export function dateLabel(k: string, lang: Lang) {
   const today = todayKey();
   if (k === today) return t(lang, 'today');

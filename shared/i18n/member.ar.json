@@ -699,7 +699,7 @@
  "pgFollowers": "متابع",
  "pgPostsN": "منشور",
  "pgTabPosts": "المنشورات",
- "pgTabAbout": "عن",
+ "pgTabAbout": "نبذة",
  "pgTabPhotos": "الصور",
  "pgNone": "مفيش منشورات لسه.",
  "pgComments": "التعليقات",
@@ -776,5 +776,6 @@
  "pgReplyingTo": "رد على {n}",
  "pgViewReplies": "عرض {n} ردود",
  "pgViewReply": "عرض رد واحد",
- "pgHideReplies": "إخفاء الردود"
+ "pgHideReplies": "إخفاء الردود",
+ "pgMoreComments": "عرض تعليقات أكتر"
 }

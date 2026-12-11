@@ -5,7 +5,7 @@ import { Avatar, Badge, Btn, C, Card, EmptyBlock, Icon, Photo, Screen, Seg, T, T
 import { client } from '../../api';
 import { errText, t } from '../../i18n';
 import { useApp } from '../../store';
-import { nm } from '../../format';
+import { autoDir, nm } from '../../format';
 import { useNav, type RootRoutes } from '../../navigation/types';
 import { linkIcon, linkTitle } from '../../features/pages/links';
 import { PostCard } from '../../features/pages/PostCard';
@@ -86,7 +86,7 @@ export function PageScreen() {
           {!!next && <Btn kind="secondary" title={t(lang, 'pgMore')} onPress={more} />}
         </View>
       )}
-      {tab === 'about' && <Card style={{ marginTop: 12 }}>{about ? <T>{about}</T> : <T color={C.muted}>{t(lang, 'pgNone')}</T>}</Card>}
+      {tab === 'about' && <Card style={{ marginTop: 12 }}>{about ? <T style={autoDir(about)}>{about}</T> : <T color={C.muted}>{t(lang, 'pgNone')}</T>}</Card>}
       {tab === 'photos' && (
         <View style={[s.grid, { marginTop: 12 }]}>
           {photos.map((u, i) => <Photo key={u + i} src={u} label={name} style={s.gridImg} />)}

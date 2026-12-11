@@ -776,5 +776,6 @@
  "pgReplyingTo": "Replying to {n}",
  "pgViewReplies": "View {n} replies",
  "pgViewReply": "View 1 reply",
- "pgHideReplies": "Hide replies"
+ "pgHideReplies": "Hide replies",
+ "pgMoreComments": "View more comments"
 }

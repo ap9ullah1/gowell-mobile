@@ -3,7 +3,7 @@ import { EmptyBlock, List, ListRow, Screen, TopBar } from '../../design';
 import { client } from '../../api';
 import { errText, t } from '../../i18n';
 import { useApp } from '../../store';
-import { nm } from '../../format';
+import { nm, dateLabel } from '../../format';
 import { useNav } from '../../navigation/types';
 import { useToast } from '../../design';
 
@@ -30,7 +30,7 @@ export function OffersScreen() {
 
   const line = (o: Offer) =>
     o.kind === 'quiet'
-      ? `${t(lang, 'ofQuiet', { pct: o.pct })}${o.nextDate ? ` · ${t(lang, 'ofQuietNext', { date: o.nextDate.slice(5).replace('-', '/') })}` : ''}`
+      ? `${t(lang, 'ofQuiet', { pct: o.pct })}${o.nextDate ? ` · ${t(lang, 'ofQuietNext', { date: dateLabel(o.nextDate, lang) })}` : ''}`
       : o.kind === 'welcome'
         ? t(lang, 'ofWelcome', { pct: o.pct })
         : `${t(lang, 'ofLoyal', { pct: o.pct })} · ${t(lang, 'ofLoyalHow', { visits: o.visits ?? 0, per: t(lang, o.period === 'week' ? 'ofWeek' : 'ofMonth'), done: o.done ?? 0 })}`;
