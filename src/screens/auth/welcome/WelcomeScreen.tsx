@@ -4,7 +4,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Btn, C, F } from '../../../design';
+import { Btn, C, F, alpha } from '../../../design';
 import { t } from '../../../i18n';
 import { useApp } from '../../../store';
 import { useAuth } from '../../../features/auth/AuthProvider';
@@ -25,7 +25,7 @@ export function WelcomeScreen() {
     <View style={styles.welcome}>
       <Image source={require('../../../../assets/welcome.jpg')} style={styles.welcomePhoto} resizeMode="cover" />
       <LinearGradient
-        colors={['rgba(0,0,0,0.15)', 'rgba(0,0,0,0.15)', 'rgba(0,0,0,0.85)']}
+        colors={[alpha(C.ink, 0.15), alpha(C.ink, 0.15), alpha(C.ink, 0.85)]}
         locations={[0, 0.2, 0.72]}
         style={StyleSheet.absoluteFill}
       />
@@ -64,30 +64,30 @@ const styles = StyleSheet.create({
   },
   logoRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   logoMark: { width: 34, height: 34 },
-  logoText: { fontFamily: F.bold, fontSize: 20, color: '#fff' },
+  logoText: { fontFamily: F.bold, fontSize: 20, color: C.bg },
   langBtn: {
-    backgroundColor: 'rgba(255,255,255,0.18)',
+    backgroundColor: alpha(C.surface, 0.18),
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.35)',
+    borderColor: alpha(C.surface, 0.35),
     borderRadius: 12,
     minHeight: 38,
     paddingHorizontal: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  langBtnText: { fontFamily: F.semibold, fontSize: 14, color: '#fff' },
+  langBtnText: { fontFamily: F.semibold, fontSize: 14, color: C.bg },
   welcomeIn: { position: 'relative', zIndex: 2, marginTop: 'auto', paddingHorizontal: 22, paddingTop: 24, paddingBottom: 30 },
-  welcomeTitle: { fontFamily: F.bold, fontSize: 32, lineHeight: 40, color: '#fff', marginBottom: 8 },
-  welcomeSub: { fontFamily: F.regular, fontSize: 15, lineHeight: 23, color: 'rgba(255,255,255,0.9)', marginBottom: 22 },
+  welcomeTitle: { fontFamily: F.bold, fontSize: 32, lineHeight: 40, color: C.bg, marginBottom: 8 },
+  welcomeSub: { fontFamily: F.regular, fontSize: 15, lineHeight: 23, color: alpha(C.surface, 0.9), marginBottom: 22 },
   welcomeSecondary: {
     minHeight: 52,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.35)',
-    backgroundColor: 'rgba(255,255,255,0.14)',
+    borderColor: alpha(C.surface, 0.35),
+    backgroundColor: alpha(C.surface, 0.14),
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 18,
   },
-  welcomeSecondaryText: { fontFamily: F.bold, fontSize: 16, color: '#fff' },
+  welcomeSecondaryText: { fontFamily: F.bold, fontSize: 16, color: C.bg },
 });

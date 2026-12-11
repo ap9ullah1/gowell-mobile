@@ -81,6 +81,11 @@ export function T({ children, w = 'regular', size = 15, color = theme.colors.ink
 export const C = theme.colors;
 export const R = theme.radius;
 export const F = theme.fonts;
+/** A design colour at some opacity (for overlays and glass): the colour is always a token, never a literal. */
+export const alpha = (hex: string, a: number) => {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
+};
 
 /* ---------------- Icons (member-app set, 24x24 stroke 1.9) ---------------- */
 const P: Record<string, string> = {
@@ -387,7 +392,7 @@ export function Btn({
           ? styles.btnGhost
           : styles.btnSecondary;
   const color =
-    kind === 'danger-solid' ? '#fff' : kind === 'danger' ? C.bad : kind === 'ghost' ? C.brand : C.ink;
+    kind === 'danger-solid' ? C.bg : kind === 'danger' ? C.bad : kind === 'ghost' ? C.brand : C.ink;
   return (
     <Pressable
       style={[styles.btn, styles.btnWrap, box, small && styles.btnSm, small && styles.btnAuto, off && styles.btnOff, style]}
@@ -863,7 +868,7 @@ const styles = StyleSheet.create({
     /* A solid colour under the gradient, so iOS can draw the shadow cheaply. */
     backgroundColor: C.orange,
     borderWidth: 1,
-    borderColor: 'rgba(20,59,0,0.32)',
+    borderColor: alpha(C.forest, 0.32),
     shadowColor: C.orange,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.38,
@@ -907,7 +912,7 @@ const styles = StyleSheet.create({
 
   selectBox: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   selectText: { fontFamily: F.regular, fontSize: 16, color: C.ink, flex: 1, writingDirection: 'auto' },
-  scrim: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
+  scrim: { flex: 1, backgroundColor: alpha(C.ink, 0.45), justifyContent: 'flex-end' },
   sheet: {
     backgroundColor: C.surface,
     borderTopStartRadius: theme.control.sheetRadius,

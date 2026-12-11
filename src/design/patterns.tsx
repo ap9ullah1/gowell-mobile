@@ -10,7 +10,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '../../shared/design/tokens.native.js';
-import { C, F, Icon, R, T, dirStyle } from './components';
+import { C, F, Icon, R, T, alpha, dirStyle } from './components';
 import { photoUrl } from '../api';
 import { t, uiDir, type Lang } from '../i18n';
 import { initials, isOpenNow, hoursOn, fmtH, loyaltyPct, money, nm, rng, todayKey } from '../format';
@@ -72,7 +72,7 @@ const TONES: Record<Tone, [string, string]> = {
   warm: [C.warmSoft, C.warm],
   info: [C.infoSoft, C.info],
   brand: [C.brandSoft, C.brand],
-  dark: ['rgba(0,0,0,0.6)', '#fff'],
+  dark: [alpha(C.ink, 0.6), C.bg],
 };
 export function Badge({ children, tone = 'plain', icon }: { children: string; tone?: Tone; icon?: string }) {
   const [bg, fg] = TONES[tone];
@@ -421,7 +421,7 @@ export function BalanceCard({ label, amount, note, children }: { label: string; 
 export function BalanceButton({ title, icon, onPress, solid }: { title: string; icon: string; onPress: () => void; solid?: boolean }) {
   const fg = solid ? C.ink : C.bg;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={[s.balanceBtn, { backgroundColor: solid ? C.surface : 'rgba(255,255,255,0.15)' }]}>
+    <Pressable onPress={onPress} accessibilityRole="button" style={[s.balanceBtn, { backgroundColor: solid ? C.surface : alpha(C.surface, 0.15) }]}>
       <Icon name={icon} size={17} color={fg} />
       <T w="bold" size={15} color={fg}>{title}</T>
     </Pressable>
@@ -624,7 +624,7 @@ const s = StyleSheet.create({
   hotBottom: { borderBottomStartRadius: R.md, borderBottomEndRadius: R.md },
   topbar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingTop: 6, paddingBottom: 10, minHeight: 58 },
   ib: { width: 42, height: 42, borderRadius: 21, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center' },
-  ibFloat: { borderWidth: 0, backgroundColor: 'rgba(255,255,255,0.92)' },
+  ibFloat: { borderWidth: 0, backgroundColor: alpha(C.surface, 0.92) },
   dot: { position: 'absolute', top: 8, end: 9, width: 9, height: 9, borderRadius: 5, backgroundColor: C.warm, borderWidth: 1.5, borderColor: C.surface },
   section: { marginTop: 22, marginBottom: 10 },
   badge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, paddingVertical: 1, borderRadius: R.pill, borderWidth: 1, borderColor: 'transparent', alignSelf: 'flex-start' },
@@ -659,8 +659,8 @@ const s = StyleSheet.create({
   balanceActs: { flexDirection: 'row', gap: 10, marginTop: 12 },
   balanceBtn: { flex: 1, minHeight: 44, borderRadius: R.md, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.brand, borderRadius: R.md, paddingVertical: 12, paddingHorizontal: 16, marginBottom: 8 },
-  pillBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: 10, minHeight: 38, paddingHorizontal: 12 },
-  scrim: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.45)' },
+  pillBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: alpha(C.surface, 0.18), borderRadius: 10, minHeight: 38, paddingHorizontal: 12 },
+  scrim: { flex: 1, justifyContent: 'flex-end', backgroundColor: alpha(C.ink, 0.45) },
   dialog: { backgroundColor: C.surface, borderTopStartRadius: theme.control.sheetRadius, borderTopEndRadius: theme.control.sheetRadius, paddingHorizontal: 18, paddingTop: 10, maxHeight: '85%' },
   handle: { width: 40, height: 4, borderRadius: 999, backgroundColor: C.line, alignSelf: 'center', marginBottom: 14 },
   toast: { position: 'absolute', start: 16, end: 16, backgroundColor: C.ink, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 16, ...card, elevation: 8 },
