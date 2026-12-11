@@ -61,7 +61,7 @@ export function PeopleScreen() {
       <T color={C.muted} style={{ marginBottom: 12 }}>{t(lang, 'ppSub')}</T>
       <Card>
         <T w="bold" size={17}>{t(lang, 'ppMine')}</T>
-        <T color={C.muted} style={{ marginVertical: 8 }}>{`${me.followers} ${t(lang, 'ppFollowers')} · ${me.following} ${t(lang, 'ppFollowing')}`}</T>
+        <T color={C.muted} style={{ marginVertical: 8 }}>{`${me.followers} ${t(lang, me.followers === 1 ? 'ppFollower' : 'ppFollowers')} · ${me.following} ${t(lang, 'ppFollowing')}`}</T>
         <Field label={t(lang, 'ppName')} value={f.displayName} onChangeText={(displayName) => setF({ ...f, displayName })} maxLength={60} />
         <Field label={t(lang, 'ppHandle')} value={f.handle} onChangeText={onHandle} ltr maxLength={20} hint={check || (me.handleChangeableAt > now ? t(lang, 'ppHandleOnce') : undefined)} />
         <Field label={t(lang, 'ppBio')} value={f.bio} onChangeText={(bio) => setF({ ...f, bio })} multiline maxLength={200} hint={t(lang, 'ppBioHint')} />

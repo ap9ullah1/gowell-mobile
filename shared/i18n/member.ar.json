@@ -315,7 +315,7 @@
  "prLang": "اللغة",
  "prPrivacy": "الخصوصية",
  "prPrivacyTxt": "شركتك بتشوف اسمك كعضو، لكن مش بتشوف الجيمات اللي بتروحها ولا الأوقات ولا عدد مرات استخدامك.",
- "prHelp": "المساعدة وواتساب",
+ "prHelp": "المساعدة",
  "prLogout": "تسجيل خروج",
  "prDelete": "حذف الحساب",
  "prDeleteQ": "متأكد إنك عايز تحذف حسابك؟",
@@ -777,5 +777,8 @@
  "pgViewReplies": "عرض {n} ردود",
  "pgViewReply": "عرض رد واحد",
  "pgHideReplies": "إخفاء الردود",
- "pgMoreComments": "عرض تعليقات أكتر"
+ "pgMoreComments": "عرض تعليقات أكتر",
+ "pgFollower": "متابع",
+ "pgPost1": "منشور",
+ "ppFollower": "متابع"
 }

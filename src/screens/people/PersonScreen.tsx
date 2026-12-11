@@ -60,7 +60,7 @@ export function PersonScreen() {
         {rel?.followsYou ? <T size={12} color={C.muted} center>{t(lang, 'ppFollowsYou')}</T> : null}
         {p.bio ? <T center style={{ marginTop: 8 }}>{p.bio}</T> : null}
         {p.access === 'full'
-          ? <T center style={{ marginVertical: 10 }}>{`${p.followers} ${t(lang, 'ppFollowers')} · ${p.following} ${t(lang, 'ppFollowing')}`}</T>
+          ? <T center style={{ marginVertical: 10 }}>{`${p.followers} ${t(lang, p.followers === 1 ? 'ppFollower' : 'ppFollowers')} · ${p.following} ${t(lang, 'ppFollowing')}`}</T>
           : <View style={{ marginVertical: 10 }}><T w="bold" center>{t(lang, 'ppLockedT')}</T><T color={C.muted} center>{rel?.requested ? t(lang, 'ppRequestedNote') : t(lang, 'ppLockedSub')}</T></View>}
         {p.you
           ? <Btn title={t(lang, 'ppEditProfile')} kind="secondary" onPress={() => nav.navigate('People')} />

@@ -315,7 +315,7 @@
  "prLang": "Language",
  "prPrivacy": "Privacy",
  "prPrivacyTxt": "Your company can see your name as a member, but never which gyms you visit, when, or how often you use the service.",
- "prHelp": "Help and WhatsApp",
+ "prHelp": "Help",
  "prLogout": "Log out",
  "prDelete": "Delete account",
  "prDeleteQ": "Delete your account?",
@@ -777,5 +777,8 @@
  "pgViewReplies": "View {n} replies",
  "pgViewReply": "View 1 reply",
  "pgHideReplies": "Hide replies",
- "pgMoreComments": "View more comments"
+ "pgMoreComments": "View more comments",
+ "pgFollower": "follower",
+ "pgPost1": "post",
+ "ppFollower": "Follower"
 }

@@ -143,7 +143,7 @@ export function GymScreen() {
                 <Icon name="heart" size={20} color={C.brand} />
                 <View style={{ flex: 1 }}>
                   <T w="bold">{t(lang, 'pgViewPage')}</T>
-                  <T size={13} color={C.muted}>{`${page.followers} ${t(lang, 'pgFollowers')} · ${page.posts} ${t(lang, 'pgPostsN')}`}</T>
+                  <T size={13} color={C.muted}>{`${page.followers} ${t(lang, page.followers === 1 ? 'pgFollower' : 'pgFollowers')} · ${page.posts} ${t(lang, page.posts === 1 ? 'pgPost1' : 'pgPostsN')}`}</T>
                 </View>
                 <Icon name="chev" size={16} color={C.muted} />
               </Pressable>
