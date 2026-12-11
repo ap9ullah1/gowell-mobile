@@ -69,6 +69,7 @@ export function createClient({ baseUrl = "", token = "", fetch: f = globalThis.f
     likePost: (id) => call("likePost", { params: { id }, body: {} }), unlikePost: (id) => call("unlikePost", { params: { id } }),
     postComments: (id, after) => call("postComments", { params: { id }, ...(after ? { query: { after } } : {}) }), addComment: (id, body) => call("addComment", { params: { id }, body }),
     deleteComment: (id) => call("deleteComment", { params: { id } }),
+    likeComment: (id) => call("likeComment", { params: { id }, body: {} }), unlikeComment: (id) => call("unlikeComment", { params: { id } }),
     gymLinks: (slug) => call("gymLinks", { params: { slug } }), companyLinks: () => call("companyLinks"),
   };
 }

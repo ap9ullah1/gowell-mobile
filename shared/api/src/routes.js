@@ -63,6 +63,8 @@ export const ROUTES = {
   unlikePost:     { method: "DELETE", path: "/api/v1/posts/:id/like",                      response: S.LikeResponse },
   postComments:   { method: "GET",    path: "/api/v1/posts/:id/comments",                  response: S.CommentPage },
   addComment:     { method: "POST",   path: "/api/v1/posts/:id/comments",                  response: S.CommentResponse },
+  likeComment:    { method: "POST",   path: "/api/v1/comments/:id/like",                   response: S.LikeResponse },
+  unlikeComment:  { method: "DELETE", path: "/api/v1/comments/:id/like",                   response: S.LikeResponse },
   deleteComment:  { method: "DELETE", path: "/api/v1/comments/:id",                        response: S.OkResponse.passthrough() },
   gymLinks:       { method: "GET",    path: "/api/v1/gyms/:slug/links",                    response: S.LinksResponse },
   companyLinks:   { method: "GET",    path: "/api/v1/company/links",                       response: S.LinksResponse },

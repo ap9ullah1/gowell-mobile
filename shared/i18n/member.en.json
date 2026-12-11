@@ -770,5 +770,11 @@
  "pcPutIn": "You put in {a} now · unused credit returns to your wallet",
  "pcPerSession": "a session costs you {a}",
  "pcNote": "Example at the gym's standard price. A gym can set its own package discount, and you always see the final price before you confirm. Quiet-day offers and loyalty discounts are for Individual and don't stack with a package.",
- "pcLoadErr": "Could not load the plans. Pull down to try again."
+ "pcLoadErr": "Could not load the plans. Pull down to try again.",
+ "pgAdd": "Add a comment…",
+ "pgPostBtn": "Post",
+ "pgReplyingTo": "Replying to {n}",
+ "pgViewReplies": "View {n} replies",
+ "pgViewReply": "View 1 reply",
+ "pgHideReplies": "Hide replies"
 }

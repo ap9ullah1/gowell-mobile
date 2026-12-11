@@ -178,7 +178,9 @@ export const PageView = PageIdentity.extend({ bio: z.object({ ar: z.string(), en
 export const PageResponse = z.object({ page: PageView, relation: z.object({ following: z.boolean(), muted: z.boolean() }) });
 export const PageHandle = z.object({ handle: z.string(), followers: n, posts: n });
 export const LikeResponse = z.object({ liked: z.boolean(), likes: n });
-export const CommentView = z.object({ id: z.string(), parentId: z.string().nullable(), body: z.string(), at: n, handle: z.string(), name: z.string(), mine: z.boolean() });
+export const CommentBase = z.object({ id: z.string(), parentId: z.string().nullable(), body: z.string(), at: n, handle: z.string(), name: z.string(), avatar: z.string(), mine: z.boolean(), likes: n, liked: z.boolean() });
+/** A top-level comment with its replies (one level) under it. */
+export const CommentView = CommentBase.extend({ replies: z.array(CommentBase) });
 export const CommentPage = z.object({ items: z.array(CommentView), next: n.nullable() });
 export const CommentResponse = z.object({ comment: CommentView });
 export const LinksResponse = z.object({ links: z.array(OrgLink) });
