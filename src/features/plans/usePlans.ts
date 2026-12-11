@@ -1,51 +1,82 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { client } from '../../api';
+import { client, raw } from '../../api';
 import { errText, t } from '../../i18n';
 import { useApp } from '../../store';
-import { money, nm } from '../../format';
+import { nm } from '../../format';
 import { useToast } from '../../design';
 
-/** Plan columns and the purchase. Every number is the server's. */
+export type PlanRow = { id: string; ar: string; en: string; kind: string; price: number; credit: number; discountPct: number; validityDays: number; popular?: boolean };
+export type Quote = { pkg: boolean; per: number; total: number; covered: number; rest: number; used: number; saving: number };
+export type QuoteData = { gym: { slug: string; ar: string; en: string; price: number }; n: number; full: number; plans: Record<string, Quote> };
+
+export const SESSION_CHOICES = [4, 8, 12, 20];
+export const isPackage = (p: PlanRow) => p.kind !== 'free' && p.price > 0;
+
+/** The plans screen's data: the plans, the member's gym and monthly sessions, and what each plan costs for that choice.
+ *  Every number is the server's (`GET public/plans`, `GET public/plans/quote`); the phone does no price arithmetic. */
 export function usePlans() {
-  const { lang, config, me, setMe, refreshAll, refreshMe } = useApp();
+  const { lang, config, me, gyms, setMe, refreshAll, refreshMe } = useApp();
   const toast = useToast();
-  const [chosen, setChosen] = useState<any | null>(null);
+  const [chosen, setChosen] = useState<PlanRow | null>(null);
   const [busy, setBusy] = useState(false);
+  const [plans, setPlans] = useState<PlanRow[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [gymSlug, setGymSlug] = useState<string | null>(null);
+  const [n, setN] = useState(8);
+  const [quote, setQuote] = useState<QuoteData | null>(null);
+
+  const pickable = useMemo(
+    () => gyms.filter((g: any) => g.slug && g.price > 0).slice().sort((a: any, b: any) => a.price - b.price || String(a.en).localeCompare(String(b.en))),
+    [gyms],
+  );
+  const gym = gymSlug ?? pickable[0]?.slug ?? null;
+
+  const loadPlans = useCallback(async () => {
+    try {
+      const r = await raw('GET', '/public/plans');
+      setPlans(r.plans ?? []); setFailed(false);
+    } catch { setFailed(true); }
+  }, []);
+  const loadQuote = useCallback(async (g: string | null, count: number) => {
+    if (!g) return;
+    try {
+      const q = (await raw('GET', `/public/plans/quote?gym=${encodeURIComponent(g)}&n=${count}`)) as QuoteData;
+      setQuote((prev) => (prev && prev.gym.slug === g && prev.n === count ? prev : q));
+    } catch { /* keep the numbers already shown */ }
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
       refreshMe();
-    }, [refreshMe]),
+      loadPlans();
+    }, [refreshMe, loadPlans]),
+  );
+  useFocusEffect(
+    useCallback(() => {
+      loadQuote(gym, n);
+    }, [gym, n, loadQuote]),
   );
 
+  const pickGym = (slug: string) => { setGymSlug(slug); setQuote(null); };
+  const pickN = (count: number) => { setN(count); setQuote(null); };
+
   const active = me?.bundle;
-  const packages: any[] = (config?.membershipPlans ?? []).filter((p: any) => p.kind === 'package' && p.active !== false);
-  const best = (packages.find((p) => p.popular) ?? packages[packages.length - 1])?.id;
-  const example = config?.pricing?.example;
-  const exampleYou = (id: string) => example?.plans?.find((x: any) => x.id === id)?.you;
-  const cols: any[] = config
-    ? [{ id: 'individual', individual: true, ar: t('ar', 'plIndividual'), en: t('en', 'plIndividual') }, ...packages]
-    : [];
-  const days = (p: any) => p.validityDays || 30;
+  /** The package with the strictly highest discount gets the "lowest price per session" flag. */
+  const top = useMemo(() => {
+    const pk = (plans ?? []).filter(isPackage).sort((a, b) => b.discountPct - a.discountPct);
+    return pk.length && pk[0]!.discountPct > 0 && (pk.length === 1 || pk[0]!.discountPct > pk[1]!.discountPct) ? pk[0]!.id : null;
+  }, [plans]);
+  /** The plan with the lowest total for this gym and session count (the server's totals). */
+  const best = useMemo(() => {
+    if (!quote || !plans || plans.length < 2) return null;
+    const rows = plans.flatMap((p) => (quote.plans[p.id] ? [{ p, q: quote.plans[p.id]! }] : []));
+    return rows.sort((a, b) => a.q.total - b.q.total || a.p.price - b.p.price)[0]?.p.id ?? null;
+  }, [quote, plans]);
+
+  const days = (p: PlanRow) => p.validityDays || 30;
   const short = chosen && me ? chosen.price - me.wallet : 0;
   const need = Math.max(config?.rules?.minTopupEgp ?? 50, Math.ceil(short / 50) * 50);
-
-  const rows: [string, (c: any) => string][] = config
-    ? [
-        [t(lang, 'cmpPrice'), (c) => (c.individual ? t(lang, 'plFree') : money(c.price, lang))],
-        [t(lang, 'cmpValid'), (c) => (c.individual ? t(lang, 'cmpAlways') : t(lang, 'cmpDays', { n: days(c) }))],
-        [t(lang, 'cmpDiscount'), (c) => `${c.individual ? 0 : Number(c.discountPct || 0)}%`],
-        ...(example
-          ? ([[t(lang, 'cmpExample', { n: money(example.base, lang) }), (c: any) => {
-              const you = exampleYou(c.id);
-              return you != null ? money(you, lang) : c.individual ? money(example.base, lang) : '';
-            }]] as [string, (c: any) => string][])
-          : []),
-        [t(lang, 'cmpCredit'), (c) => (c.individual ? t(lang, 'cmpPayEach') : money(c.credit ?? c.price, lang))],
-        [t(lang, 'cmpLeftover'), (c) => (c.individual ? t(lang, 'cmpNothingHeld') : t(lang, 'cmpBackWallet'))],
-      ]
-    : [];
 
   const buy = async () => {
     if (!chosen || busy) return;
@@ -62,5 +93,5 @@ export function usePlans() {
     }
   };
 
-  return { lang, config, me, refreshAll, active, best, cols, rows, days, chosen, setChosen, busy, short, need, buy, packages };
+  return { lang, config, me, refreshAll: async () => { await refreshAll(); await loadPlans(); await loadQuote(gym, n); }, active, plans, failed, top, best, quote, gym, n, pickable, pickGym, pickN, days, chosen, setChosen, busy, short, need, buy };
 }
