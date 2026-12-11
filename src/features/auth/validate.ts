@@ -46,9 +46,3 @@ export function validateReset(code: string, pw: string, lang: Lang): FieldErrors
   if (!validPassword(pw)) e.pw = t(lang, 'ePw');
   return e;
 }
-
-/** Types a birthday as YYYY-MM-DD while the member is still typing. */
-export function formatBirthday(v: string) {
-  const d = v.replace(/\D/g, '').slice(0, 8);
-  return d.length > 4 ? `${d.slice(0, 4)}-${d.slice(4, 6)}${d.length > 6 ? `-${d.slice(6)}` : ''}` : d;
-}

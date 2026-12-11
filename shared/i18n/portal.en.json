@@ -1860,5 +1860,7 @@
  "swLikes": "Likes on posts",
  "swMinT": "Minimum app version",
  "swMinP": "Phones running an older version see a clear \"please update\" screen. Leave empty for no minimum. Format: 1.2.3.",
- "swMin": "Oldest version allowed"
+ "swMin": "Oldest version allowed",
+ "sGymPostComment": "New comment on one of your posts",
+ "sCoPostComment": "New comment on one of your posts"
 }

@@ -594,6 +594,59 @@ export function SelectField({
   );
 }
 
+/* ---------------- Date field: day, month and year pickers (no typing) ---------------- */
+const daysIn = (y: number, m: number) => new Date(y, m, 0).getDate();
+/** A date as YYYY-MM-DD picked from three lists, never typed: the value is empty until all three are chosen, so the server only ever sees a real date.
+ *  Month names come from the phone's locale with Western digits; years run newest first from `maxYear` down to `minYear`. */
+export function DateField({
+  label,
+  value,
+  onChange,
+  lang,
+  error,
+  hint,
+  minYear,
+  maxYear,
+}: {
+  label?: string;
+  value: string;
+  onChange: (v: string) => void;
+  lang: Lang;
+  error?: string;
+  hint?: string;
+  minYear: number;
+  maxYear: number;
+}) {
+  const [y0, m0, d0] = /^\d{4}-\d{2}-\d{2}$/.test(value) ? value.split('-') : ['', '', ''];
+  const [parts, setParts] = useState({ y: y0, m: m0, d: d0 });
+  const loc = lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB';
+  const set = (patch: Partial<typeof parts>) => {
+    const next = { ...parts, ...patch };
+    if (next.y && next.m && next.d && Number(next.d) > daysIn(Number(next.y), Number(next.m))) next.d = '';
+    setParts(next);
+    onChange(next.y && next.m && next.d ? `${next.y}-${next.m}-${next.d}` : '');
+  };
+  const months = Array.from({ length: 12 }, (_, i) => ({
+    id: String(i + 1).padStart(2, '0'),
+    label: new Date(2000, i, 1).toLocaleDateString(loc, { month: 'long' }),
+  }));
+  const max = parts.y && parts.m ? daysIn(Number(parts.y), Number(parts.m)) : 31;
+  const days = Array.from({ length: max }, (_, i) => ({ id: String(i + 1).padStart(2, '0'), label: String(i + 1) }));
+  const years = Array.from({ length: maxYear - minYear + 1 }, (_, i) => ({ id: String(maxYear - i), label: String(maxYear - i) }));
+  return (
+    <View style={styles.fieldWrap}>
+      {!!label && <Text style={[styles.fieldLabel, dirAlign()]}>{label}</Text>}
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <View style={{ flex: 1.45 }}><SelectField value={parts.d} placeholder={t(lang, 'bdDay')} options={days} onPick={(d) => set({ d })} error={error ? ' ' : undefined} lang={lang} /></View>
+        <View style={{ flex: 1.9 }}><SelectField value={parts.m} placeholder={t(lang, 'bdMonth')} options={months} onPick={(m) => set({ m })} error={error ? ' ' : undefined} lang={lang} /></View>
+        <View style={{ flex: 1.45 }}><SelectField value={parts.y} placeholder={t(lang, 'bdYear')} options={years} onPick={(y) => set({ y })} error={error ? ' ' : undefined} lang={lang} /></View>
+      </View>
+      {!!error && <Text style={[styles.err, dirAlign()]}>{error}</Text>}
+      {!error && !!hint && <Text style={[styles.hint, dirAlign()]}>{hint}</Text>}
+    </View>
+  );
+}
+
 /* ---------------- Segmented control (`.seg`) ---------------- */
 export function Seg({
   options,

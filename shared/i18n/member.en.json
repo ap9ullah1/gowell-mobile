@@ -733,5 +733,11 @@
  "pgR_other": "Other",
  "err_feature_off": "This feature is switched off for now. Please try again later.",
  "updT": "Please update the app",
- "updP": "This version is no longer supported. Install the latest version from your app store to keep booking."
+ "updP": "This version is no longer supported. Install the latest version from your app store to keep booking.",
+ "nGymPost": "{gym} shared a new post",
+ "nCoPost": "{co} shared a new post",
+ "bdDay": "Day",
+ "bdMonth": "Month",
+ "bdYear": "Year",
+ "bdPick": "Choose"
 }

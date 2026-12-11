@@ -2,12 +2,11 @@ import React from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Banner, Btn, C, CheckRow, Chips, F, Field, Loading, Screen, Seg, SelectField, Sub, Title } from '../../../design';
+import { Banner, Btn, C, CheckRow, Chips, DateField, F, Field, Loading, Screen, Seg, SelectField, Sub, Title } from '../../../design';
 import { t } from '../../../i18n';
 import { useApp } from '../../../store';
 import { useAuth } from '../../../features/auth/AuthProvider';
 import type { AuthRoutes } from '../../../features/auth/types';
-import { formatBirthday } from '../../../features/auth/validate';
 import { countryOptions, hasRegions, regionOptions } from '../../../geo';
 import { API_BASE } from '../../../api';
 import { GEO_DATA } from '../../../../shared/core/src/geo-data.js';
@@ -158,13 +157,13 @@ export function SignupScreen() {
         <Chips options={goals} value={auth.goal} onPick={auth.setGoal} />
         {!!auth.errs.goal && <Text style={authStyles.errText}>{auth.errs.goal}</Text>}
       </View>
-      <Field
+      <DateField
         label={t(lang, 'fBday')}
         value={auth.birthday}
-        onChangeText={(v) => auth.setBirthday(formatBirthday(v))}
-        keyboard="numeric"
-        placeholder="YYYY-MM-DD"
-        ltr
+        onChange={auth.setBirthday}
+        lang={lang}
+        minYear={new Date().getFullYear() - 100}
+        maxYear={new Date().getFullYear() - 13}
         error={auth.errs.bday}
         hint={t(lang, 'bdayWhy')}
       />

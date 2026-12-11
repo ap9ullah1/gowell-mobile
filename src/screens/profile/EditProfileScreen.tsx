@@ -1,5 +1,5 @@
 import React from 'react';
-import { Btn, C, Chips, Field, Screen, Seg, SelectField, T, TopBar } from '../../design';
+import { Btn, C, Chips, DateField, Field, Screen, Seg, SelectField, T, TopBar } from '../../design';
 import { t } from '../../i18n';
 import { countryOptions } from '../../geo';
 import { useEditProfile } from '../../features/profile/useEditProfile';
@@ -8,7 +8,7 @@ import { s } from './styles';
 /** My details (web edit-profile). */
 export function EditProfileScreen() {
   const profile = useEditProfile();
-  const { lang, me, f, set, errs, busy, save, back, goals, areas, governorates, regions, cairo, typeBirthday } = profile;
+  const { lang, me, f, set, errs, busy, save, back, goals, areas, governorates, regions, cairo } = profile;
   if (!me) return null;
 
   return (
@@ -91,13 +91,13 @@ export function EditProfileScreen() {
           {!!errs.goal && <T size={13} color={C.bad} style={s.hint}>{errs.goal}</T>}
         </>
       )}
-      <Field
+      <DateField
         label={`${t(lang, 'fBday')} (${t(lang, 'optional')})`}
         value={f.bday}
-        onChangeText={(v) => set({ bday: typeBirthday(v) })}
-        keyboard="numeric"
-        placeholder="YYYY-MM-DD"
-        ltr
+        onChange={(bday) => set({ bday })}
+        lang={lang}
+        minYear={new Date().getFullYear() - 100}
+        maxYear={new Date().getFullYear() - 13}
         hint={t(lang, 'bdayWhy')}
         error={errs.bday}
       />

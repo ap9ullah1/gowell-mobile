@@ -8,7 +8,6 @@ import { phoneFor, validBirthday } from '../../../shared/core/src/validate.js';
 import { GEO_DATA } from '../../../shared/core/src/geo-data.js';
 import { hasRegions, regionOptions } from '../../geo';
 import { useToast } from '../../design';
-import { formatBirthday } from '../auth/validate';
 
 const FIELD_MSG: Record<string, string> = { invalid_phone: 'ePhone', invalid_birthday: 'eBday', required: 'required' };
 
@@ -75,5 +74,5 @@ export function useEditProfile() {
     }
   };
 
-  return { lang, me, f, set, errs, busy, save, back, goals, areas, governorates, regions, cairo, typeBirthday: formatBirthday };
+  return { lang, me, f, set, errs, busy, save, back, goals, areas, governorates, regions, cairo };
 }

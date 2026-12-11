@@ -78,6 +78,8 @@ export const NOTIF_KINDS = {
   nFollow:         { cat: "social",   level: "normal",    open: "notifications" },
   nFollowRequest:  { cat: "social",   level: "normal",    open: "notifications" },
   nFollowAccepted: { cat: "social",   level: "silent",    open: "notifications" },
+  nGymPost:        { cat: "social",   level: "silent",    open: "notifications" },
+  nCoPost:         { cat: "social",   level: "silent",    open: "notifications" },
   // member: support and account
   nTicket:        { cat: "support",  level: "normal",    open: "support" },
   nPw:            { cat: "account",  level: "important", open: "profile" },
@@ -88,6 +90,8 @@ export const NOTIF_KINDS = {
   sGymTeamJoined: { cat: "teamGym",   level: "inbox", open: "gym/team",           perm: "gym:team" },
   // company staff
   sCoTeamJoined:  { cat: "people",    level: "inbox", open: "company/team",       perm: "co:team" },
+  sGymPostComment: { cat: "teamGym",  level: "inbox", open: "gym/posts",          perm: "gym:posts" },
+  sCoPostComment:  { cat: "people",   level: "inbox", open: "company/posts",      perm: "co:posts" },
   sJoined:        { cat: "people",   level: "inbox",     open: "company/employees", perm: "co:employees" },
   // admin staff
   sGymApplied:     { cat: "applications", level: "inbox", open: "admin/gyms",        perm: "admin:gyms" },
