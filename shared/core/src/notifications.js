@@ -78,6 +78,7 @@ export const NOTIF_KINDS = {
   nFollow:         { cat: "social",   level: "normal",    open: "notifications" },
   nFollowRequest:  { cat: "social",   level: "normal",    open: "notifications" },
   nFollowAccepted: { cat: "social",   level: "silent",    open: "notifications" },
+  nMention:        { cat: "social",   level: "normal",    open: "notifications" },
   nGymPost:        { cat: "social",   level: "silent",    open: "notifications" },
   nCoPost:         { cat: "social",   level: "silent",    open: "notifications" },
   // member: support and account

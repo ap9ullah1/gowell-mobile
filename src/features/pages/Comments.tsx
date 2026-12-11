@@ -9,6 +9,11 @@ import type { CommentBase, CommentView } from '../../../shared/api/src/index.js'
 
 /** The comment thread, the way Instagram draws it: a face, the name and text together, the time with Reply, a heart on the side, and replies under their comment.
  *  Same data and same look as the website. The server decides every count, who may reply, and what is hidden. */
+/** The comment text with each @handle in the brand colour. */
+const withMentions = (text: string) =>
+  text.split(/(@[a-z0-9_.]{3,20})/gi).map((part, i) =>
+    part.startsWith('@') ? <T key={i} size={14} w="bold" color={C.brand}>{part}</T> : part);
+
 export function Comments({ postId, onCount }: { postId: string; onCount: (d: number) => void }) {
   const { lang } = useApp();
   const toast = useToast();
@@ -68,7 +73,7 @@ export function Comments({ postId, onCount }: { postId: string; onCount: (d: num
     <View key={c.id} style={[s.row, top && s.reply]}>
       <Avatar src={c.avatar} name={c.name} size={top ? 26 : 34} />
       <View style={s.body}>
-        <T size={14} style={autoDir(c.body)}><T w="bold" size={14}>{c.name} </T>{c.body}</T>
+        <T size={14} style={autoDir(c.body)}><T w="bold" size={14}>{c.name} </T>{withMentions(c.body)}</T>
         <View style={s.meta}>
           <T size={12} color={C.muted}>{ago(c.at, lang)}</T>
           <Pressable onPress={() => setReplyTo({ id: (top ?? (c as CommentView)).id, name: c.name })} accessibilityRole="button">

@@ -1868,5 +1868,20 @@
  "modAuto_contact": "رقم تليفون",
  "modAuto_link": "لينك",
  "modAuto_payment": "طلب دفع",
- "modApprove": "موافقة"
+ "modApprove": "موافقة",
+ "modS_open": "بلاغات مفتوحة",
+ "modS_held": "تعليقات محجوزة",
+ "modS_posts": "منشورات الأسبوع ده",
+ "modS_comments": "تعليقات الأسبوع ده",
+ "modS_likes": "إعجابات الأسبوع ده",
+ "modS_follows": "متابعات جديدة الأسبوع ده",
+ "modS_pages": "صفحات شغالة",
+ "modS_removed": "اللي اتشال إجمالًا",
+ "modK_post": "منشور",
+ "modK_comment": "تعليق",
+ "modK_profile": "ملف",
+ "pstTag": "وسم جيم (اختياري)",
+ "pstTagNone": "من غير وسم",
+ "pstHeld": "في انتظار المراجعة",
+ "pstHeldToast": "اتحفظ. المشرف هيراجع المنشور ده قبل ما يظهر."
 }

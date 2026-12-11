@@ -171,6 +171,7 @@ export const PageIdentity = z.object({ id: z.string(), kind: z.enum(["gym", "com
 export const OrgLink = z.object({ id: n, type: z.string(), value: z.string(), label: z.string(), audience: z.string(), href: z.string() });
 export const PostView = z.object({
   id: z.string(), at: n, editedAt: n.nullable(), body: z.string(), photos: z.array(z.string()), likes: n, comments: n, commentsOn: z.boolean(), liked: z.boolean().nullable(), author: PageIdentity,
+  tag: z.object({ id: z.string(), slug: z.string(), name: z.object({ ar: z.string(), en: z.string() }) }).nullable().optional(),
 });
 export const PostPage = z.object({ items: z.array(PostView), next: n.nullable() });
 /** A page's public face. gym: cover, area, photos; company: cover, photos, tagline, industry, employeesOnPlatform. Both: links this viewer may see. */

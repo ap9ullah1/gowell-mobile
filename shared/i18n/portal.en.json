@@ -1868,5 +1868,20 @@
  "modAuto_contact": "phone number",
  "modAuto_link": "link",
  "modAuto_payment": "payment request",
- "modApprove": "Approve"
+ "modApprove": "Approve",
+ "modS_open": "Open reports",
+ "modS_held": "Held comments",
+ "modS_posts": "Posts this week",
+ "modS_comments": "Comments this week",
+ "modS_likes": "Likes this week",
+ "modS_follows": "New follows this week",
+ "modS_pages": "Active pages",
+ "modS_removed": "Removed in total",
+ "modK_post": "Post",
+ "modK_comment": "Comment",
+ "modK_profile": "Profile",
+ "pstTag": "Tag a gym (optional)",
+ "pstTagNone": "No gym tag",
+ "pstHeld": "Waiting for review",
+ "pstHeldToast": "Saved. A moderator will review this post before it goes live."
 }

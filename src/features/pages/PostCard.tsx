@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigation } from '@react-navigation/native';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { Avatar, C, Icon, T, useToast, Photo } from '../../design';
 import { Comments } from './Comments';
@@ -14,6 +15,7 @@ const REASONS = ['spam', 'harassment', 'nudity', 'violence', 'fake', 'privacy', 
 export function PostCard({ post, withAuthor, onOpenAuthor }: { post: PostView; withAuthor?: boolean; onOpenAuthor?: (handle: string) => void }) {
   const { lang } = useApp();
   const toast = useToast();
+  const nav = useNavigation<any>();
   const [liked, setLiked] = useState(!!post.liked);
   const [likes, setLikes] = useState(post.likes);
   const [count, setCount] = useState(post.comments);
@@ -44,6 +46,11 @@ export function PostCard({ post, withAuthor, onOpenAuthor }: { post: PostView; w
         </Pressable>
       )}
       {!!post.body && <T style={[s.body, autoDir(post.body)]}>{post.body}</T>}
+      {post.tag && (
+        <Pressable onPress={() => nav.navigate('Gym', { id: post.tag!.id })} accessibilityRole="link" style={({ pressed }) => [s.tag, pressed && { backgroundColor: C.brandSoft }]}>
+          <T size={13} w="bold" color={C.brand}>{nm(post.tag.name, lang)}</T>
+        </Pressable>
+      )}
       {post.photos.length > 0 && (
         <View style={s.photos}>
           {post.photos.slice(0, 4).map((p, i) => (
@@ -75,6 +82,7 @@ const s = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   body: { paddingHorizontal: 14, paddingBottom: 12 },
+  tag: { alignSelf: 'flex-start', marginHorizontal: 14, marginBottom: 12, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, backgroundColor: C.brandSoft },
   photos: { flexDirection: 'row', flexWrap: 'wrap', gap: 2, backgroundColor: C.line },
   ph: { borderRadius: 0 },
   phOne: { width: '100%', height: 220 },
