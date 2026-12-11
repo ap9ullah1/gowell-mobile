@@ -9,7 +9,7 @@ export const theme: {
     ink: string; muted: string; line: string;
     brand: string; brand2: string; brandSoft: string;
     accent: string; accentSoft: string;
-    warm: string; warmSoft: string; gold: string; ink2: string;
+    warm: string; warmSoft: string; gold: string; wish: string; ink2: string;
     ok: string; okSoft: string; bad: string; badSoft: string;
     info: string; infoSoft: string;
     ctaFg: string; ctaArrowBg: string; ctaArrowFg: string; icoChipFg: string;
