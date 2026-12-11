@@ -6,7 +6,7 @@
  * before the app reloads reports them the other way again. Here the next photo
  * is always on the reading-forward side of the language on screen.
  */
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Animated, Image, Modal, PanResponder, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, Icon, R, T, dirStyle } from './components';
@@ -35,20 +35,21 @@ export function Pager({
   locked?: boolean;
 }) {
   const sign = uiDir() === 'rtl' ? -1 : 1;
-  const offset = useRef(new Animated.Value(-index * width * sign)).current;
+  const [offset] = useState(() => new Animated.Value(-index * width * sign));
   /* The responder is created once; it reads the current values from here. */
   const now = useRef({ count, index, width, sign, locked, onIndex });
-  now.current = { count, index, width, sign, locked, onIndex };
-
-  const settle = (i: number) =>
-    Animated.timing(offset, { toValue: -i * now.current.width * now.current.sign, duration: 200, useNativeDriver: true }).start();
+  useLayoutEffect(() => {
+    now.current = { count, index, width, sign, locked, onIndex };
+  });
 
   useEffect(() => {
-    settle(index);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index, width, sign]);
+    Animated.timing(offset, { toValue: -index * width * sign, duration: 200, useNativeDriver: true }).start();
+  }, [offset, index, width, sign]);
 
-  const pan = useMemo(() => {
+  /* eslint-disable react-hooks/refs -- the handlers run on touch, never during render; they read the latest values from the ref */
+  const [pan] = useState(() => {
+    const settle = (i: number) =>
+      Animated.timing(offset, { toValue: -i * now.current.width * now.current.sign, duration: 200, useNativeDriver: true }).start();
     const wants = (_: unknown, g: { dx: number; dy: number; numberActiveTouches: number }) =>
       !now.current.locked && now.current.count > 1 && g.numberActiveTouches === 1 &&
       Math.abs(g.dx) > 8 && Math.abs(g.dx) > Math.abs(g.dy) * 1.3;
@@ -70,8 +71,8 @@ export function Pager({
       },
       onPanResponderTerminate: () => settle(now.current.index),
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  });
+  /* eslint-enable react-hooks/refs */
 
   return (
     <View style={{ width, height, overflow: 'hidden' }} {...pan.panHandlers}>
@@ -106,11 +107,13 @@ function Zoomable({
   active: boolean;
   onZoom: (zoomed: boolean) => void;
 }) {
-  const scale = useRef(new Animated.Value(1)).current;
-  const move = useRef(new Animated.ValueXY()).current;
+  const [scale] = useState(() => new Animated.Value(1));
+  const [move] = useState(() => new Animated.ValueXY());
   const st = useRef({ scale: 1, x: 0, y: 0, from: 1, dist: 0, bx: 0, by: 0, tap: 0, width, height });
-  st.current.width = width;
-  st.current.height = height;
+  useLayoutEffect(() => {
+    st.current.width = width;
+    st.current.height = height;
+  });
 
   const apply = (s: number, x: number, y: number, animated?: boolean) => {
     const c = st.current;
@@ -137,8 +140,8 @@ function Zoomable({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
 
-  const pan = useMemo(
-    () =>
+  /* eslint-disable react-hooks/refs -- touch handlers, run after render */
+  const [pan] = useState(() =>
       PanResponder.create({
         onStartShouldSetPanResponder: () => true,
         onMoveShouldSetPanResponderCapture: (_, g) => g.numberActiveTouches === 2 || st.current.scale > 1.01,
@@ -171,9 +174,8 @@ function Zoomable({
           } else st.current.tap = time;
         },
       }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
   );
+  /* eslint-enable react-hooks/refs */
 
   return (
     <View style={{ width, height }} {...pan.panHandlers}>
@@ -208,12 +210,15 @@ export function PhotoViewer({
   const { width, height } = useWindowDimensions();
   const [index, setIndex] = useState(start);
   const [zoomed, setZoomed] = useState(false);
-  useEffect(() => {
+  const opened = visible ? start : -1;
+  const [lastOpened, setLastOpened] = useState(opened);
+  if (opened !== lastOpened) {
+    setLastOpened(opened);
     if (visible) {
       setIndex(start);
       setZoomed(false);
     }
-  }, [visible, start]);
+  }
 
   const many = photos.length > 1;
   const stage = height - insets.top - insets.bottom - 64 - (many ? 84 : 0);
@@ -288,14 +293,14 @@ export function Avatar({
   /** Shows the small camera mark. */
   editable?: boolean;
 }) {
-  const [broken, setBroken] = useState(false);
-  useEffect(() => setBroken(false), [src]);
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
   const uri = photoUrl(src);
+  const broken = !!uri && brokenSrc === uri;
   const round = { width: size, height: size, borderRadius: size / 2 };
   const face = (
     <View style={{ width: size, height: size }}>
       {uri && !broken ? (
-        <Image source={{ uri }} style={[round, s.avatarImg]} onError={() => setBroken(true)} />
+        <Image source={{ uri }} style={[round, s.avatarImg]} onError={() => setBrokenSrc(uri)} />
       ) : (
         <View style={[round, s.avatarBlank]}>
           <T w="bold" size={Math.round(size * 0.34)} color={C.bg} center>{initials(name)}</T>

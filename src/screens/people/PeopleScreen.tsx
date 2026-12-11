@@ -32,7 +32,7 @@ export function PeopleScreen() {
       setF({ displayName: p.displayName, handle: p.handle, bio: p.bio, visibility: p.visibility });
     } catch (e) { toast(errText(lang, e)); }
   }, [lang, toast]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { const first = setTimeout(load, 0); return () => clearTimeout(first); }, [load]);
 
   const onHandle = (v: string) => {
     const h = v.trim().toLowerCase();

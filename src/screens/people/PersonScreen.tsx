@@ -37,7 +37,7 @@ export function PersonScreen() {
       if (r.access === 'full') await loadList(tab);
     } catch (e: any) { if (e?.status === 404) setGone(true); else toast(errText(lang, e)); }
   }, [handle, tab, lang, toast, loadList]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { const first = setTimeout(load, 0); return () => clearTimeout(first); }, [load]);
 
   const run = async (fn: () => Promise<unknown>) => { try { await fn(); await load(); } catch (e) { toast(errText(lang, e)); } };
   const confirm = (msg: string, ok: string, fn: () => void) => Alert.alert(msg, undefined, [{ text: t(lang, 'back2'), style: 'cancel' }, { text: ok, style: 'destructive', onPress: fn }]);

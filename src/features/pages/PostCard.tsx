@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
-import { Avatar, C, Icon, T, useToast } from '../../design';
+import { Avatar, C, Icon, T, useToast, Photo } from '../../design';
 import { Comments } from './Comments';
-import { Photo } from '../../design';
 import { client } from '../../api';
 import { errText, t } from '../../i18n';
 import { useApp } from '../../store';

@@ -18,11 +18,11 @@ export function useEntryPass(id: string) {
   const focused = useIsFocused();
   const [code, setCode] = useState<{ code: string; until: number } | null>(null);
   const [failed, setFailed] = useState('');
-  const [, setTick] = useState(0);
+  const [left, setLeft] = useState(0);
   const expires = useRef(0);
   const leaving = useRef(false);
   const fetching = useRef(false);
-  const pulse = useRef(new Animated.Value(1)).current;
+  const [pulse] = useState(() => new Animated.Value(1));
 
   const booking = (me?.bookings ?? []).find((x: any) => x.id === id);
   const gym = booking ? gymById(booking.gym) : undefined;
@@ -44,6 +44,7 @@ export function useEntryPass(id: string) {
       const c = await client.bookingCode(id);
       expires.current = Date.now() + c.left * 1000;
       setCode({ code: c.code, until: expires.current });
+      setLeft(Math.max(0, Math.round(c.left)));
       setFailed('');
     } catch (e) {
       if ((e as { code?: string }).code === 'not_active') await leave();
@@ -56,10 +57,12 @@ export function useEntryPass(id: string) {
   useEffect(() => {
     if (!focused || !live) return;
     expires.current = 0;
-    fetchCode();
+    const first = setTimeout(fetchCode, 0);
     const clock = setInterval(() => {
       if (Date.now() >= expires.current - 200) fetchCode();
-      setTick((n) => n + 1);
+      setLeft(Math.max(0, Math.round((expires.current - Date.now()) / 1000)));
+      /* A code the server could not refresh is not shown after it expired. */
+      setCode((x) => (x && x.until <= Date.now() - 1500 ? null : x));
     }, 1000);
     const status = setInterval(async () => {
       try {
@@ -77,14 +80,14 @@ export function useEntryPass(id: string) {
     );
     loop.start();
     return () => {
+      clearTimeout(first);
       clearInterval(clock);
       clearInterval(status);
       loop.stop();
     };
   }, [focused, live, id, fetchCode, leave, pulse]);
 
-  const left = Math.max(0, Math.round((expires.current - Date.now()) / 1000));
-  const current = code && code.until > Date.now() - 1500 ? code.code : '';
+  const current = code?.code ?? '';
 
   return { lang, me, config, nowMs, nav, booking, gym, live, failed, current, left, pulse };
 }

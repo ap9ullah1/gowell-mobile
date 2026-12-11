@@ -98,6 +98,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [invite, setInvite] = useState('');
   const [resendIn, setResendIn] = useState(0);
   const busyRef = useRef(false);
+  const [touched, setTouched] = useState(false);
   const touchedCountry = useRef(false);
 
   // Areas, goals and governorates come from GET config. If boot failed, retry here.
@@ -210,6 +211,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const pickCountry = (id: string) => {
     touchedCountry.current = true;
+    setTouched(true);
     setDetected(false);
     setCountry(id);
     setGov('');
@@ -345,7 +347,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     email, setEmail, pw, setPw, name, setName, phone, setPhone, gender, setGender,
     country, gov, setGov, area, setArea, goal, setGoal, birthday, setBirthday, agree, setAgree,
     code, setCode, devCode, invite, errs, formErr, notice, busy, resendIn, cfgBusy, cfgFails,
-    showDetectedHint: detected && !touchedCountry.current,
+    showDetectedHint: detected && !touched,
     clearFeedback, pickCountry, pickGovernorate, retryConfig,
     login, signup, verify, resend, forgot, reset,
   };

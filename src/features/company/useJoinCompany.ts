@@ -16,8 +16,12 @@ export function useJoinCompany(given?: string) {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
+  const [asked, setAsked] = useState(given);
+  if (given !== asked) {
+    setAsked(given);
     if (given) setCode(given.toUpperCase());
+  }
+  useEffect(() => {
     SecureStore.deleteItemAsync('pending-invite').catch(() => {});
   }, [given]);
 

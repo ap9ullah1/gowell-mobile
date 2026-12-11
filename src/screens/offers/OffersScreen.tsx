@@ -1,11 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { EmptyBlock, List, ListRow, Screen, TopBar } from '../../design';
+import { EmptyBlock, List, ListRow, Screen, TopBar, useToast } from '../../design';
 import { client } from '../../api';
 import { errText, t } from '../../i18n';
 import { useApp } from '../../store';
 import { nm, dateLabel } from '../../format';
 import { useNav } from '../../navigation/types';
-import { useToast } from '../../design';
 
 type Offer = { gym: { id: string; ar: string; en: string; area: { ar: string; en: string } }; kind: 'quiet' | 'welcome' | 'loyalty'; pct: number; nextDate?: string; visits?: number; period?: string; done?: number };
 
@@ -25,7 +24,8 @@ export function OffersScreen() {
     }
   }, [lang, toast]);
   useEffect(() => {
-    load();
+    const first = setTimeout(load, 0);
+    return () => clearTimeout(first);
   }, [load]);
 
   const line = (o: Offer) =>

@@ -1,8 +1,7 @@
-import { countryFromZone } from '../shared/core/src/geo.js';
+import { countryFromZone, flag } from '../shared/core/src/geo.js';
 import { GEO_DATA } from '../shared/core/src/geo-data.js';
 import { GEO_REGIONS } from '../shared/core/src/geo-regions.js';
 import { GEO_NAMES } from '../shared/core/src/geo-names.js';
-import { flag } from '../shared/core/src/geo.js';
 import type { Lang } from './i18n';
 
 /**

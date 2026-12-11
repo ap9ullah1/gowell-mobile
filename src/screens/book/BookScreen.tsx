@@ -16,7 +16,7 @@ export function BookScreen() {
   const { id } = useRoute<RouteProp<RootRoutes, 'Book'>>().params;
   const {
     lang, me, nav, data, error, day, setDay, setAck, ack, busy, load, confirm, bookable,
-    gym, d, ok, pay, setPref, quote, short, neverFree, finalNow, blocked, topUp, chipLabel, why,
+    gym, d, pay, setPref, quote, short, neverFree, finalNow, blocked, topUp, chipLabel, why,
   } = useBookDay(id);
 
   const back = () => (nav.canGoBack() ? nav.goBack() : nav.navigate('Tabs'));

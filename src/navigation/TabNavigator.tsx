@@ -14,11 +14,15 @@ import { ProfileScreen } from '../screens/profile/ProfileScreen';
 
 const Tab = createBottomTabNavigator<TabRoutes>();
 
+const icon = (name: string) =>
+  function TabIcon({ color }: { color: string }) {
+    return <Icon name={name} size={23} color={color} />;
+  };
+
 /** The four member tabs. Every other screen opens above this stack and hides the tab bar. */
 export function TabNavigator() {
   const { lang } = useApp();
   const insets = useSafeAreaInsets();
-  const icon = (name: string) => ({ color }: { color: string }) => <Icon name={name} size={23} color={color} />;
   return (
     <Tab.Navigator
       screenOptions={{

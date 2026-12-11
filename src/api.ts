@@ -37,7 +37,7 @@ export async function fetchWithTimeout(url: RequestInfo | URL, init: RequestInit
         raceTimer = setTimeout(() => reject(new ApiError(0, 'network')), REQUEST_TIMEOUT_MS);
       }),
     ]);
-  } catch (e) {
+  } catch {
     throw new ApiError(0, 'network');
   } finally {
     clearTimeout(abortTimer);

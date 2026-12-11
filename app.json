@@ -73,7 +73,8 @@
             "./assets/sounds/gw_alert.wav"
           ]
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
     "owner": "go-well",
     "locales": {

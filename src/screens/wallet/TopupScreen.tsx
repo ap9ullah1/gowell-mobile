@@ -21,9 +21,11 @@ export function TopupScreen() {
   const { config } = useApp();
   const shown = offered(config);
   // The chosen method must be one the server offers (the first one, when it is not).
+  const offeredIds = shown.map((m) => m.id).join();
+  const fallback = shown.some((m) => m.id === method) ? null : shown[0]?.id;
   React.useEffect(() => {
-    if (shown.length && !shown.some((m) => m.id === method)) setMethod(shown[0].id);
-  }, [shown.map((m) => m.id).join(), method]);
+    if (fallback) setMethod(fallback);
+  }, [offeredIds, fallback, setMethod]);
 
   if (!me) return null;
 

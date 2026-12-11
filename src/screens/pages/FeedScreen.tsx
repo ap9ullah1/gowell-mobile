@@ -16,7 +16,7 @@ export function FeedScreen() {
   const [items, setItems] = useState<PostView[] | null>(null);
   const [next, setNext] = useState<number | null>(null);
   const load = useCallback(async () => { try { const r = await client.feed(); setItems(r.items); setNext(r.next); } catch (e) { toast(errText(lang, e)); setItems([]); } }, [lang, toast]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { const first = setTimeout(load, 0); return () => clearTimeout(first); }, [load]);
   const more = async () => { if (!next) return; try { const r = await client.feed(next); setItems((x) => (x ?? []).concat(r.items)); setNext(r.next); } catch (e) { toast(errText(lang, e)); } };
   const top = <TopBar lang={lang} title={t(lang, 'pgFeedT')} onBack={() => (nav.canGoBack() ? nav.goBack() : nav.navigate('Tabs'))} />;
   return (

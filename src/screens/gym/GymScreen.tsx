@@ -33,7 +33,7 @@ export function GymScreen() {
   const mine = useGymQuote(id, ok, me?.bundle?.id, me?.company?.id);
   /* The gym's page (follow, posts) and the contact links this member may see; the server filters by audience. */
   const [page, setPage] = useState<{ handle: string; followers: number; posts: number } | null>(null);
-  const [links, setLinks] = useState<Array<{ id: number; type: string; label: string; href: string }>>([]);
+  const [links, setLinks] = useState<{ id: number; type: string; label: string; href: string }[]>([]);
   useEffect(() => {
     let live = true;
     client.pageFor('gym', id).then((h) => live && setPage(h)).catch(() => {});
@@ -46,7 +46,9 @@ export function GymScreen() {
     await refreshGyms().catch(() => setLoadFailed(true));
   }, [refreshGyms]);
   useEffect(() => {
-    if (!g) load();
+    if (g) return;
+    const first = setTimeout(load, 0);
+    return () => clearTimeout(first);
   }, [g, load]);
 
   if (!g && gyms.length) {

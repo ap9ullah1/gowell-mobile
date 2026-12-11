@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { client } from '../../api';
 import { errText, t } from '../../i18n';
@@ -14,9 +14,11 @@ export function useBookings(initialTab?: 'upcoming' | 'past') {
   const [cancelling, setCancelling] = useState<any | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
+  const [asked, setAsked] = useState(initialTab);
+  if (initialTab !== asked) {
+    setAsked(initialTab);
     if (initialTab) setTab(initialTab);
-  }, [initialTab]);
+  }
   useFocusEffect(
     useCallback(() => {
       refreshMe();

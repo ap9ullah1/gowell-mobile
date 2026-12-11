@@ -32,7 +32,7 @@ export function PageScreen() {
       const p = await client.pagePosts(handle); setPosts(p.items); setNext(p.next);
     } catch (e: any) { if (e?.status === 404) setGone(true); else toast(errText(lang, e)); }
   }, [handle, lang, toast]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { const first = setTimeout(load, 0); return () => clearTimeout(first); }, [load]);
   const more = async () => { if (!next) return; try { const p = await client.pagePosts(handle, next); setPosts((x) => x.concat(p.items)); setNext(p.next); } catch (e) { toast(errText(lang, e)); } };
   const follow = async () => {
     if (!d) return; setBusy(true);

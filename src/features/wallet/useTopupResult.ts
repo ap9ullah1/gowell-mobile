@@ -37,10 +37,11 @@ export function useTopupResult(id: string, back?: 'book' | 'plans') {
   const waiting = !payment || payment.status === 'pending';
   useEffect(() => {
     if (!focused || !waiting) return;
-    check();
+    const first = setTimeout(check, 0);
     const iv = setInterval(check, 4000);
     const sub = AppState.addEventListener('change', (st) => st === 'active' && check());
     return () => {
+      clearTimeout(first);
       clearInterval(iv);
       sub.remove();
     };
