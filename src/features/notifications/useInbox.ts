@@ -15,22 +15,26 @@ export function useInbox() {
   const [busy, setBusy] = useState('');
   const [cat, setCat] = useState('');
   const [items, setItems] = useState<any[]>([]);
-  const [next, setNext] = useState<number | null>(null);
+  /* Where the next page starts: the last notice's time and id (same-millisecond notices are never skipped). */
+  const [next, setNext] = useState<{ at: number; id: string | null } | null>(null);
   const [unread, setUnread] = useState<{ total: number; byCat: Record<string, number> }>({ total: 0, byCat: {} });
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
 
-  const fetchPage = (c: string, before: number | null) => {
+  const fetchPage = (c: string, before: { at: number; id: string | null } | null) => {
     const q = new URLSearchParams({ limit: '30' });
     if (c) q.set('cat', c);
-    if (before) q.set('before', String(before));
+    if (before) {
+      q.set('before', String(before.at));
+      if (before.id) q.set('beforeId', before.id);
+    }
     return raw('GET', `/notifications?${q}`);
   };
 
   /** Puts a page on screen; what was shown is marked read (the badge clears, the rows stay highlighted). */
   const apply = useCallback((f: any, reset: boolean) => {
     setItems((old) => (reset ? f.items : old.concat(f.items)));
-    setNext(f.next);
+    setNext(f.next != null ? { at: f.next, id: f.nextId ?? null } : null);
     setUnread(f.unread);
     setError(false);
     setLoaded(true);

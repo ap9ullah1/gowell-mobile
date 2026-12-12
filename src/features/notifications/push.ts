@@ -70,5 +70,10 @@ export async function unregisterPush() {
   await SecureStore.deleteItemAsync(TOKEN_KEY).catch(() => {});
 }
 
+/** After the server ended the sign-in (401): no call is possible any more, so only the local copy is dropped. */
+export async function forgetPushToken() {
+  await SecureStore.deleteItemAsync(TOKEN_KEY).catch(() => {});
+}
+
 export const setBadge = (n: number) => Notifications.setBadgeCountAsync(Math.max(0, n)).catch(() => false);
 export { Notifications };

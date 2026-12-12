@@ -5,7 +5,7 @@ import { AppState as NativeAppState, I18nManager } from 'react-native';
 import { client, clearToken, restoreToken } from './api';
 import { removeDataFile } from './features/profile/dataFile';
 import { setUiLang, type Lang } from './i18n';
-import { unregisterPush } from './features/notifications/push';
+import { forgetPushToken, unregisterPush } from './features/notifications/push';
 import { savedOrDeviceLang } from './lang-boot';
 
 export type Gym = any;
@@ -69,6 +69,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // connection keeps the member signed in with what is on screen.
       if ((e as { status?: number }).status === 401) {
         await clearToken();
+        // The server already stopped this phone's pushes (its sign-in ended); forget the local token so the next
+        // sign-in registers the phone afresh.
+        await forgetPushToken();
         setStranded(false);
         setMe(null);
       }

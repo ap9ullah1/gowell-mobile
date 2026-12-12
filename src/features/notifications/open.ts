@@ -10,6 +10,7 @@ export function openNotice(nav: any, open: string | undefined, v: Record<string,
     case 'company': return nav.navigate('Company');
     case 'profile': return nav.navigate('Tabs', { screen: 'Profile' });
     case 'support': return v.id ? nav.navigate('Ticket', { id: Number(v.id) }) : nav.navigate('Support');
+    case 'person': return v.handle ? nav.navigate('Person', { handle: String(v.handle) }) : nav.navigate('Notifications');
     default: return nav.navigate('Notifications');
   }
 }
