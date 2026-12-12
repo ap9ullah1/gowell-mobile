@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { TextInput } from '../../design/text';
 import { Avatar, C, Icon, T, dirInput, useToast } from '../../design';
 import { client } from '../../api';
 import { errText, t } from '../../i18n';

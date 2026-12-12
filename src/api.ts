@@ -11,10 +11,15 @@ import { createClient, ApiError } from '../shared/api/src/index.js';
  * Every request has a hard timeout: a gated or unreachable API must answer
  * with the network error in seconds, never spin on screen for minutes.
  */
-const API_BASE: string =
-  process.env.EXPO_PUBLIC_API_BASE ??
-  (Constants.expoConfig?.extra as { apiBase?: string } | undefined)?.apiBase ??
-  'https://staging.gowell.best';
+/*
+ * The server comes from app.json (extra.apiBase), baked into the release.
+ * EXPO_PUBLIC_API_BASE (.env) only counts in development: Expo inlines .env
+ * into every bundle made on this computer, so without the __DEV__ guard an
+ * `eas update` from here would send real phones to http://localhost:4000.
+ */
+const RELEASE_API_BASE: string =
+  (Constants.expoConfig?.extra as { apiBase?: string } | undefined)?.apiBase ?? 'https://staging.gowell.best';
+const API_BASE: string = (__DEV__ && process.env.EXPO_PUBLIC_API_BASE) || RELEASE_API_BASE;
 
 export const REQUEST_TIMEOUT_MS = 15000;
 

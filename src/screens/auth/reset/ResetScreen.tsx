@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text } from 'react-native';
+import { Text } from '../../../design/text';
 import { Banner, Btn, Field, OtpInput, Screen, Sub, Title } from '../../../design';
 import { t } from '../../../i18n';
 import { useApp } from '../../../store';

@@ -1,5 +1,6 @@
 import React from 'react';
-import { ActivityIndicator, TextInput, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
+import { TextInput } from '../../design/text';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import { AmountChips, Btn, C, Card, Field, Icon, PayMarks, Screen, T, PayOption, Section, Sheet, TopBar } from '../../design';
 import { useApp } from '../../store';

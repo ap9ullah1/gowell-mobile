@@ -1,5 +1,6 @@
 import React from 'react';
-import { Linking, Text } from 'react-native';
+import { Linking } from 'react-native';
+import { Text } from '../../design/text';
 import { API_BASE, raw } from '../../api';
 import { Btn, C, Sheet, T } from '../../design';
 import { t } from '../../i18n';

@@ -14,6 +14,7 @@ import { AppProvider, useApp } from './src/store';
 import { C, ErrorState, Loading, dirStyle, ToastProvider } from './src/design';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { UpdateGate } from './src/features/app/UpdateGate';
+import { CrashBoundary } from './src/features/app/CrashBoundary';
 import { AuthNavigator } from './src/screens/auth/AuthNavigator';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -23,10 +24,12 @@ function Root() {
   return (
     <View style={[styles.root, dirStyle()]}>
       <StatusBar style="dark" />
-      <ToastProvider>
-        {!ready ? <Loading lang={lang} /> : me ? <RootNavigator /> : stranded ? <ErrorState lang={lang} onRetry={refreshAll} /> : <AuthNavigator />}
-        <UpdateGate />
-      </ToastProvider>
+      <CrashBoundary>
+        <ToastProvider>
+          {!ready ? <Loading lang={lang} /> : me ? <RootNavigator /> : stranded ? <ErrorState lang={lang} onRetry={refreshAll} /> : <AuthNavigator />}
+          <UpdateGate />
+        </ToastProvider>
+      </CrashBoundary>
     </View>
   );
 }

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, TextInput, View, Pressable } from 'react-native';
+import { ScrollView, StyleSheet, View, Pressable } from 'react-native';
+import { TextInput } from '../../design/text';
 import { theme } from '../../../shared/design/tokens.native.js';
 import { Btn, C, ErrorState, F, Icon, Loading, R, Screen, T, dirInput, EmptyBlock, GymCard, IconButton, Section, Strip, WalletPill, Avatar } from '../../design';
 import { t } from '../../i18n';

@@ -1,5 +1,6 @@
 import React from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
+import { Text } from '../../../design/text';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Banner, Btn, C, CheckRow, Chips, DateField, F, Field, Loading, Screen, Seg, SelectField, Sub, Title } from '../../../design';
@@ -33,8 +34,8 @@ export function SignupScreen() {
         ) : (
           <>
             <Banner tone="bad">{t(lang, 'err_network')}</Banner>
-            <Text style={styles.hostLine}>{API_BASE}</Text>
-            {auth.cfgFails > 1 && <Text style={styles.hostLine}>{auth.cfgFails} ×</Text>}
+            {__DEV__ && <Text style={styles.hostLine}>{API_BASE}</Text>}
+            {__DEV__ && auth.cfgFails > 1 && <Text style={styles.hostLine}>{auth.cfgFails} ×</Text>}
             <Btn title={t(lang, 'tuRetry')} kind="secondary" onPress={auth.retryConfig} loading={auth.cfgBusy} />
           </>
         )}
