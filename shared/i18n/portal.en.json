@@ -1893,5 +1893,7 @@
  "ncHourAgo": "{n} h ago",
  "ncDayAgo": "{n} d ago",
  "perm_gym_posts": "Posts",
- "perm_co_posts": "Posts"
+ "perm_co_posts": "Posts",
+ "cmCancelQ": "Cancel this campaign request?",
+ "cmCancelYes": "Cancel request"
 }

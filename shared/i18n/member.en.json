@@ -799,5 +799,7 @@
  "ncNow": "Just now",
  "ncMinAgo": "{n} min ago",
  "ncHourAgo": "{n} h ago",
- "ncDayAgo": "{n} d ago"
+ "ncDayAgo": "{n} d ago",
+ "pgDelQ": "Delete this comment?",
+ "pgDelReplies": "Its replies are removed too."
 }

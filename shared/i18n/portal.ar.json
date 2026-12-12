@@ -1893,5 +1893,7 @@
  "ncHourAgo": "من {n} ساعة",
  "ncDayAgo": "من {n} يوم",
  "perm_gym_posts": "المنشورات",
- "perm_co_posts": "المنشورات"
+ "perm_co_posts": "المنشورات",
+ "cmCancelQ": "تلغي طلب الحملة ده؟",
+ "cmCancelYes": "إلغاء الطلب"
 }

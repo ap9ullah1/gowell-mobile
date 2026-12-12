@@ -799,5 +799,7 @@
  "ncNow": "دلوقتي",
  "ncMinAgo": "من {n} دقيقة",
  "ncHourAgo": "من {n} ساعة",
- "ncDayAgo": "من {n} يوم"
+ "ncDayAgo": "من {n} يوم",
+ "pgDelQ": "تحذف التعليق ده؟",
+ "pgDelReplies": "الردود اللي تحته هتتشال معاه."
 }

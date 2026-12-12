@@ -1,11 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { TextInput } from '../../design/text';
 import { Avatar, C, Icon, T, dirInput, useToast } from '../../design';
 import { client } from '../../api';
 import { errText, t } from '../../i18n';
 import { useApp } from '../../store';
 import { ago, autoDir } from '../../format';
+import { insertMention, mentionQuery, wholeDelete } from './mention';
 import type { CommentBase, CommentView } from '../../../shared/api/src/index.js';
 
 /** The comment thread, the way Instagram draws it: a face, the name and text together, the time with Reply, a heart on the side, and replies under their comment.
@@ -24,6 +25,28 @@ export function Comments({ postId, onCount }: { postId: string; onCount: (d: num
   const [replyTo, setReplyTo] = useState<{ id: string; name: string } | null>(null);
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [next, setNext] = useState<number | null>(null);
+  const [cursor, setCursor] = useState(0);
+  const [people, setPeople] = useState<{ handle: string; displayName: string }[]>([]);
+  const picked = useRef(new Set<string>());
+  const query = mentionQuery(text, cursor);
+
+  useEffect(() => {
+    if (!query) return; /* the list is only drawn while something is being typed after "@" */
+    let live = true;
+    const timer = setTimeout(() => { client.mentionSuggest(query).then((r) => { if (live) setPeople(r.items); }).catch(() => { if (live) setPeople([]); }); }, 150);
+    return () => { live = false; clearTimeout(timer); };
+  }, [query]);
+
+  const type = (value: string) => {
+    const next = wholeDelete(text, value, picked.current);
+    setText(next);
+    setCursor((c) => (next === value ? Math.max(0, c + value.length - text.length) : next.length));
+  };
+  const pick = (handle: string) => {
+    const r = insertMention(text, cursor, handle);
+    picked.current.add(handle.toLowerCase());
+    setText(r.text); setCursor(r.cursor); setPeople([]);
+  };
 
   useEffect(() => {
     let live = true;
@@ -47,15 +70,23 @@ export function Comments({ postId, onCount }: { postId: string; onCount: (d: num
     try { const r = await (was ? client.unlikeComment(c.id) : client.likeComment(c.id)); patch(c.id, (x) => ({ ...x, liked: r.liked, likes: r.likes })); }
     catch (e) { patch(c.id, (x) => ({ ...x, liked: was, likes: x.likes + (was ? 1 : -1) })); toast(errText(lang, e)); }
   };
-  const remove = async (c: CommentBase) => {
-    try {
-      await client.deleteComment(c.id);
-      setRows((x) => (x ?? []).filter((r) => r.id !== c.id).map((r) => ({ ...r, replies: r.replies.filter((y) => y.id !== c.id) })));
-      onCount(-1);
-    } catch (e) { toast(errText(lang, e)); }
+  /** Deleting cannot be undone, so it asks, and says when the replies under a comment go with it. */
+  const remove = (c: CommentBase) => {
+    const replies = (rows ?? []).find((r) => r.id === c.id)?.replies.length ?? 0;
+    Alert.alert(t(lang, 'pgDelQ'), replies ? t(lang, 'pgDelReplies') : undefined, [
+      { text: t(lang, 'keep'), style: 'cancel' },
+      { text: t(lang, 'pgDelete'), style: 'destructive', onPress: async () => {
+        try {
+          await client.deleteComment(c.id);
+          setRows((x) => (x ?? []).filter((r) => r.id !== c.id).map((r) => ({ ...r, replies: r.replies.filter((y) => y.id !== c.id) })));
+          if (replyTo?.id === c.id) setReplyTo(null);
+          onCount(-(1 + replies));
+        } catch (e) { toast(errText(lang, e)); }
+      } },
+    ]);
   };
   const send = async () => {
-    const v = text.trim(); if (!v) return;
+    const v = text.trim(); if (!v || busy) return;
     setBusy(true);
     try {
       const r = await client.addComment(postId, { body: v, ...(replyTo ? { parentId: replyTo.id } : {}) });
@@ -120,8 +151,19 @@ export function Comments({ postId, onCount }: { postId: string; onCount: (d: num
           <Pressable onPress={() => setReplyTo(null)} accessibilityRole="button" hitSlop={10}><Icon name="x" size={14} color={C.muted} /></Pressable>
         </View>
       )}
+      {people.length > 0 && query !== null && (
+        <View style={s.suggest}>
+          {people.map((p) => (
+            <Pressable key={p.handle} onPress={() => pick(p.handle)} accessibilityRole="button" style={({ pressed }) => [s.person, pressed && { backgroundColor: C.brandSoft }]}>
+              <Avatar src="" name={p.displayName} size={28} />
+              <T w="bold" size={14} style={{ flex: 1 }}>{p.displayName}</T>
+              <T size={12} color={C.muted}>@{p.handle}</T>
+            </Pressable>
+          ))}
+        </View>
+      )}
       <View style={s.form}>
-        <TextInput style={[s.input, dirInput()]} value={text} onChangeText={setText} placeholder={t(lang, 'pgAdd')} placeholderTextColor={C.muted} maxLength={500} />
+        <TextInput style={[s.input, dirInput()]} value={text} onChangeText={type} onSelectionChange={(e) => setCursor(e.nativeEvent.selection.end)} autoCorrect={query === null} placeholder={t(lang, 'pgAdd')} placeholderTextColor={C.muted} maxLength={500} />
         <Pressable onPress={send} disabled={busy || !text.trim()} accessibilityRole="button" style={{ opacity: busy || !text.trim() ? 0.45 : 1 }}>
           <T w="bold" size={14} color={C.accent}>{t(lang, 'pgPostBtn')}</T>
         </Pressable>
@@ -141,5 +183,7 @@ const s = StyleSheet.create({
   like: { alignItems: 'center', gap: 1, padding: 4, minWidth: 26 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, borderWidth: 1, borderColor: C.line, backgroundColor: C.surface },
   form: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1.5, borderColor: C.line, borderRadius: 999, backgroundColor: C.surface, paddingHorizontal: 14, paddingVertical: 4 },
+  suggest: { borderWidth: 1, borderColor: C.line, borderRadius: 12, backgroundColor: C.surface, overflow: 'hidden' },
+  person: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, minHeight: 44 },
   input: { flex: 1, minHeight: 40, fontSize: 14, color: C.ink },
 });

@@ -58,6 +58,7 @@ export type ApiClient = {
   mute: (handle: string) => Promise<{ muted: boolean }>;
   unmute: (handle: string) => Promise<{ muted: boolean }>;
   followRequests: (before?: number) => Promise<PersonPage>;
+  mentionSuggest: (q: string) => Promise<{ items: { handle: string; displayName: string }[] }>;
   acceptRequest: (handle: string) => Promise<{ ok: true }>;
   declineRequest: (handle: string) => Promise<{ ok: true }>;
   removeFollower: (handle: string) => Promise<{ ok: true }>;
