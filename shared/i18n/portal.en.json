@@ -1858,6 +1858,7 @@
  "swPosts": "Posting by gyms and companies",
  "swComments": "Comments on posts",
  "swLikes": "Likes on posts",
+ "swFeed": "The Following feed and suggestions",
  "swMinT": "Minimum app version",
  "swMinP": "Phones running an older version see a clear \"please update\" screen. Leave empty for no minimum. Format: 1.2.3.",
  "swMin": "Oldest version allowed",
@@ -1883,5 +1884,14 @@
  "pstTag": "Tag a gym (optional)",
  "pstTagNone": "No gym tag",
  "pstHeld": "Waiting for review",
- "pstHeldToast": "Saved. A moderator will review this post before it goes live."
+ "pstHeldToast": "Saved. A moderator will review this post before it goes live.",
+ "permAll": "Select all",
+ "permNone": "Clear",
+ "permCount": "{n} of {m} selected",
+ "ncNow": "Just now",
+ "ncMinAgo": "{n} min ago",
+ "ncHourAgo": "{n} h ago",
+ "ncDayAgo": "{n} d ago",
+ "perm_gym_posts": "Posts",
+ "perm_co_posts": "Posts"
 }

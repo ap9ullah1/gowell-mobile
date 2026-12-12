@@ -44,7 +44,8 @@ export const NOTIF_CATEGORIES = [
   { id: "refunds",      audience: "admin",   icon: "wallet",  tone: "bad",    locked: false },
 ];
 
-/** Every kind the server sends. `open` names a destination; each client maps it to its own route or screen.
+/** Every kind the server sends. `open` names a destination; each client maps it to its own route or screen
+ *  (`person` opens the profile in `vars.handle`, `gym` the gym in `vars.gym`; an unknown one opens the centre).
  *  `perm` (staff kinds): only staff whose role has this permission receive it. */
 export const NOTIF_KINDS = {
   // member: bookings
@@ -62,7 +63,7 @@ export const NOTIF_KINDS = {
   nAdjust:        { cat: "wallet",   level: "normal",    open: "wallet" },
   // member: packages
   nBundle:         { cat: "packages", level: "normal",    open: "packages" },
-  nPlan:           { cat: "packages", level: "normal",    open: "packages" },
+  nPlan:           { cat: "packages", level: "inbox",     open: "packages" }, // legacy: no longer sent, kept for old notices
   nBundleExpiring: { cat: "packages", level: "important", open: "packages" },
   nBundleExpired:  { cat: "packages", level: "normal",    open: "wallet" },
   nBundleEnded:    { cat: "packages", level: "normal",    open: "packages" },
@@ -75,11 +76,11 @@ export const NOTIF_KINDS = {
   nLoyalty:       { cat: "offers",   level: "silent",    open: "gym" },
   nCampaign:      { cat: "offers",   level: "silent",    open: "gym" },
   // member: people (follow)
-  nFollow:         { cat: "social",   level: "normal",    open: "notifications" },
-  nFollowRequest:  { cat: "social",   level: "normal",    open: "notifications" },
-  nFollowAccepted: { cat: "social",   level: "silent",    open: "notifications" },
-  nMention:        { cat: "social",   level: "normal",    open: "notifications" },
-  nGymPost:        { cat: "social",   level: "silent",    open: "notifications" },
+  nFollow:         { cat: "social",   level: "normal",    open: "person" },
+  nFollowRequest:  { cat: "social",   level: "normal",    open: "person" },
+  nFollowAccepted: { cat: "social",   level: "silent",    open: "person" },
+  nMention:        { cat: "social",   level: "normal",    open: "person" },
+  nGymPost:        { cat: "social",   level: "silent",    open: "gym" },
   nCoPost:         { cat: "social",   level: "silent",    open: "notifications" },
   // member: support and account
   nTicket:        { cat: "support",  level: "normal",    open: "support" },

@@ -67,6 +67,8 @@ export type ApiClient = {
   page: (handle: string) => Promise<PageResponse>;
   pagePosts: (handle: string, before?: number) => Promise<PostPage>;
   feed: (before?: number) => Promise<PostPage>;
+  feedNew: (since: number) => Promise<{ n: number }>;
+  discover: () => Promise<{ items: Suggestion[] }>;
   likePost: (id: string) => Promise<{ liked: boolean; likes: number }>;
   unlikePost: (id: string) => Promise<{ liked: boolean; likes: number }>;
   postComments: (id: string, after?: number) => Promise<CommentPage>;
@@ -82,6 +84,8 @@ export type PageIdentity = { id: string; kind: 'gym' | 'company' | 'person' | 's
 export type OrgLink = { id: number; type: string; value: string; label: string; audience: string; href: string };
 export type PostView = { id: string; at: number; editedAt: number | null; body: string; photos: string[]; likes: number; comments: number; commentsOn: boolean; liked: boolean | null; author: PageIdentity; tag?: { id: string; slug: string; name: L2 } | null };
 export type PostPage = { items: PostView[]; next: number | null };
+/** A page worth following (GET discover). `reason`: booked, saved (the member's own gyms), company, popular. */
+export type Suggestion = { page: PageIdentity; followers: number; posts: number; reason: 'booked' | 'saved' | 'company' | 'popular' };
 export type PageView = PageIdentity & { bio: L2; followers: number; posts: number; links: OrgLink[]; cover: string; photos: string[]; tagline?: L2; industry?: string; employeesOnPlatform?: number; area?: L2 };
 export type PageResponse = { page: PageView; relation: { following: boolean; muted: boolean } };
 export type PageHandle = { handle: string; followers: number; posts: number };

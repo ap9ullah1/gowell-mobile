@@ -98,6 +98,7 @@ export const ConfigResponse = z.object({
   areas: z.array(z.object({ id: z.string(), ar: z.string(), en: z.string() })),
   governorates: z.array(z.object({ id: z.string(), ar: z.string(), en: z.string() })),
   goals: z.array(z.object({ id: z.string(), ar: z.string(), en: z.string() })),
+  googleClientId: z.string().nullable().optional(),
   rules: Rules, bundles: z.array(Bundle),
   membershipPlans: z.array(z.object({ id: z.string(), ar: z.string(), en: z.string(), kind: z.string(), price: n, credit: n, discountPct: n, commissionPct: n })),
   pricing: z.object({
@@ -107,7 +108,7 @@ export const ConfigResponse = z.object({
   }),
   siteUrl: z.string(),
   /** Social kill switches (false = the admin switched it off) and the oldest app version still served ("" = none). */
-  features: z.object({ follow: z.boolean(), posts: z.boolean(), comments: z.boolean(), likes: z.boolean() }),
+  features: z.object({ follow: z.boolean(), posts: z.boolean(), comments: z.boolean(), likes: z.boolean(), feed: z.boolean().optional() }),
   minAppVersion: z.string(),
 });
 export const SessionResponse = z.object({
@@ -147,7 +148,8 @@ export const BuyResponse = z.object({ me: Me, bundle: MemberBundle });
 export const ErrorBody = z.object({ error: z.string(), requestId: z.string().optional() }).passthrough();
 
 /* Notification centre (2026-12-09) */
-export const NotifFeedResponse = z.object({ items: z.array(Notif), next: n.nullable(), unread: Unread });
+/** `next` (a time) and `nextId` continue the list: send both back as `before` and `beforeId` (nextId is optional: older servers do not send it). */
+export const NotifFeedResponse = z.object({ items: z.array(Notif), next: n.nullable(), nextId: z.string().nullable().optional(), unread: Unread });
 export const NotifReadResponse = OkResponse.extend({ unread: Unread.optional() });
 export const NotifPrefsResponse = z.object({ prefs: z.array(NotifPref) });
 
@@ -161,6 +163,7 @@ export const PersonProfile = PersonHeader.extend({
   bio: z.string().optional(), followers: n.optional(), following: n.optional(), posts: n.optional(),
 });
 export const PersonRow = PersonHeader.extend({ at: n, you: z.boolean().optional(), following: z.boolean().optional(), followsYou: z.boolean().optional(), followBack: z.boolean().optional() });
+export const MentionSuggest = z.object({ items: z.array(z.object({ handle: z.string(), displayName: z.string() })) });
 export const PersonPage = z.object({ items: z.array(PersonRow), next: n.nullable() });
 export const BlockedList = z.object({ items: z.array(PersonHeader) });
 export const HandleCheck = z.object({ available: z.boolean(), reason: z.enum(["invalid", "taken"]).optional() });
@@ -174,6 +177,10 @@ export const PostView = z.object({
   tag: z.object({ id: z.string(), slug: z.string(), name: z.object({ ar: z.string(), en: z.string() }) }).nullable().optional(),
 });
 export const PostPage = z.object({ items: z.array(PostView), next: n.nullable() });
+/** Pages worth following (social plan phase 3). `reason`: booked, saved (the member's own gyms), company (their company), popular. */
+export const Discover = z.object({ items: z.array(z.object({ page: PageIdentity, followers: n, posts: n, reason: z.enum(["booked", "saved", "company", "popular"]) })) });
+/** How many posts from followed pages are newer than `since` (at most 99): the feed's "new posts" pill. */
+export const FeedNew = z.object({ n });
 /** A page's public face. gym: cover, area, photos; company: cover, photos, tagline, industry, employeesOnPlatform. Both: links this viewer may see. */
 export const PageView = PageIdentity.extend({ bio: z.object({ ar: z.string(), en: z.string() }), followers: n, posts: n, links: z.array(OrgLink), cover: z.string(), photos: z.array(z.string()) }).passthrough();
 export const PageResponse = z.object({ page: PageView, relation: z.object({ following: z.boolean(), muted: z.boolean() }) });
