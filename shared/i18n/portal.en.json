@@ -1977,5 +1977,21 @@
  "crResend": "Send new temporary password",
  "crResendQ": "Send a new temporary password? The old one stops working.",
  "err_password_change_required": "Sign in on the website first to choose a new password.",
- "err_temp_password_expired": "That temporary password has expired. Ask for a new one."
+ "err_temp_password_expired": "That temporary password has expired. Ask for a new one.",
+ "crOk": "Done",
+ "foundedGym": "Year opened",
+ "foundedCo": "Year founded",
+ "foundedHint": "Optional. Members see it as “Since 2020”.",
+ "eFounded": "Enter a 4-digit year, from 1900 up to this year.",
+ "stT": "Finish your setup",
+ "stHidden": "Members cannot see your gym yet. Finish these, then our team publishes it.",
+ "stWaiting": "Everything is in. Our team will check and publish your gym.",
+ "stListed": "Your gym is live. These still make it look better.",
+ "stGo": "Do it",
+ "st_terms": "Read and accept the terms",
+ "st_licence": "Add your licence number",
+ "st_location": "Pin your location on the map",
+ "st_photos": "Add at least one photo",
+ "st_logo": "Add your profile picture",
+ "crPublishMissingQ": "Some setup is missing (check the list above). Publish anyway?"
 }

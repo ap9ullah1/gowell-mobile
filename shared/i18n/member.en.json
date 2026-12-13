@@ -454,8 +454,8 @@
  "err_payment_provider_error": "Online payment is not working right now. Try again shortly.",
  "bkLine": "1 session · {n} · no extra fees",
  "bkFreeUntil": "Free cancellation until {when}, with the money back in your wallet. After that the booking is final, with no refund.",
- "bkFinalNow": "Free cancellation has ended for this day: once you book, it is final, with no refund.",
- "bkAck": "I understand this booking is final",
+ "bkFinalNow": "Free cancellation for this day has ended. You can still undo it within 30 minutes of booking; after that it is final, with no refund.",
+ "bkAck": "I understand it is final after 30 minutes",
  "tkLiveT": "Time now",
  "tkCodeLbl": "If the scan fails, read this number to reception",
  "tkOnline": "Keep your internet on: the code changes every {s} seconds, so a screenshot will not work.",
@@ -803,5 +803,6 @@
  "pgDelQ": "Delete this comment?",
  "pgDelReplies": "Its replies are removed too.",
  "err_password_change_required": "Sign in on the website first to choose a new password.",
- "err_temp_password_expired": "That temporary password has expired. Ask for a new one."
+ "err_temp_password_expired": "That temporary password has expired. Ask for a new one.",
+ "sinceYear": "Since {y}"
 }

@@ -87,7 +87,7 @@ export type PostView = { id: string; at: number; editedAt: number | null; body: 
 export type PostPage = { items: PostView[]; next: number | null };
 /** A page worth following (GET discover). `reason`: booked, saved (the member's own gyms), company, popular. */
 export type Suggestion = { page: PageIdentity; followers: number; posts: number; reason: 'booked' | 'saved' | 'company' | 'popular' };
-export type PageView = PageIdentity & { bio: L2; followers: number; posts: number; links: OrgLink[]; cover: string; photos: string[]; tagline?: L2; industry?: string; employeesOnPlatform?: number; area?: L2 };
+export type PageView = PageIdentity & { founded?: number | null; bio: L2; followers: number; posts: number; links: OrgLink[]; cover: string; photos: string[]; tagline?: L2; industry?: string; employeesOnPlatform?: number; area?: L2 };
 export type PageResponse = { page: PageView; relation: { following: boolean; muted: boolean } };
 export type PageHandle = { handle: string; followers: number; posts: number };
 export type CommentBase = { id: string; parentId: string | null; body: string; at: number; handle: string; name: string; avatar: string; mine: boolean; likes: number; liked: boolean; held?: boolean };

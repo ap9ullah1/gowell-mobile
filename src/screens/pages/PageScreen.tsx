@@ -68,6 +68,7 @@ export function PageScreen() {
       <View style={s.stats}>
         <Badge tone="brand">{`${p.followers} ${t(lang, p.followers === 1 ? 'pgFollower' : 'pgFollowers')}`}</Badge>
         <Badge tone="brand">{`${p.posts} ${t(lang, p.posts === 1 ? 'pgPost1' : 'pgPostsN')}`}</Badge>
+        {!!p.founded && <Badge tone="brand">{t(lang, 'sinceYear', { y: p.founded })}</Badge>}
         {isCo && !!p.employeesOnPlatform && <Badge tone="brand">{`${p.employeesOnPlatform} ${t(lang, 'pgTeam')}`}</Badge>}
       </View>
       {p.links.length > 0 && (

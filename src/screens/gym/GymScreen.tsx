@@ -129,6 +129,7 @@ export function GymScreen() {
           <View style={s.badges}>
             <Badge tone="brand">{t(lang, gymTypeKey(g))}</Badge>
             <Badge tone={open ? 'ok' : 'bad'}>{t(lang, open ? 'openNow' : 'closed')}</Badge>
+            {!!g.founded && <Badge tone="brand">{t(lang, 'sinceYear', { y: g.founded })}</Badge>}
           </View>
           {!!nm(g.desc, lang) && <T color={C.muted} style={{ marginBottom: 12 }}>{nm(g.desc, lang)}</T>}
           {links.length > 0 && (

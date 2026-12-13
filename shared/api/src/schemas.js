@@ -10,6 +10,8 @@ const Window = z.tuple([n, n]);
 /* ---------- gyms ---------- */
 export const Gym = z.object({
   sponsored: z.boolean().optional(),
+  /** The year the gym says it opened. */
+  founded: n.nullable().optional(),
   id: z.string(), slug: z.string(), ar: z.string(), en: z.string(),
   type: z.enum(["mixed", "men", "women"]),
   area: L10n, address: L10n, lat: n.nullable(), lng: n.nullable(), km: n.nullable(), rating: n, reviews: n,
@@ -182,7 +184,7 @@ export const Discover = z.object({ items: z.array(z.object({ page: PageIdentity,
 /** How many posts from followed pages are newer than `since` (at most 99): the feed's "new posts" pill. */
 export const FeedNew = z.object({ n });
 /** A page's public face. gym: cover, area, photos; company: cover, photos, tagline, industry, employeesOnPlatform. Both: links this viewer may see. */
-export const PageView = PageIdentity.extend({ bio: z.object({ ar: z.string(), en: z.string() }), followers: n, posts: n, links: z.array(OrgLink), cover: z.string(), photos: z.array(z.string()) }).passthrough();
+export const PageView = PageIdentity.extend({ founded: n.nullable().optional(), bio: z.object({ ar: z.string(), en: z.string() }), followers: n, posts: n, links: z.array(OrgLink), cover: z.string(), photos: z.array(z.string()) }).passthrough();
 export const PageResponse = z.object({ page: PageView, relation: z.object({ following: z.boolean(), muted: z.boolean() }) });
 export const PageHandle = z.object({ handle: z.string(), followers: n, posts: n });
 export const LikeResponse = z.object({ liked: z.boolean(), likes: n });
