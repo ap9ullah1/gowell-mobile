@@ -71,7 +71,8 @@ export function GymScreen() {
   const packages = (config?.membershipPlans ?? []).filter((p: any) => p.kind === 'package');
   const quote = mine ? mine.bundle || mine.price : null;
   const freeHours = config?.rules?.cancelFreeHours;
-  const photos: string[] = g.photos?.length ? g.photos : [''];
+  const shown = [...new Set([g.cover, ...(g.photos || [])].filter((x): x is string => !!x))];
+  const photos: string[] = shown.length ? shown : [''];
   const photoAt = Math.min(photoIndex, photos.length - 1);
   const real = photos.filter(Boolean);
 
