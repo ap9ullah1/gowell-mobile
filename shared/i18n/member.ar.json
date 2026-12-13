@@ -801,5 +801,7 @@
  "ncHourAgo": "من {n} ساعة",
  "ncDayAgo": "من {n} يوم",
  "pgDelQ": "تحذف التعليق ده؟",
- "pgDelReplies": "الردود اللي تحته هتتشال معاه."
+ "pgDelReplies": "الردود اللي تحته هتتشال معاه.",
+ "err_password_change_required": "ادخل من الموقع الأول واختار كلمة مرور جديدة.",
+ "err_temp_password_expired": "كلمة المرور المؤقتة انتهت. اطلب واحدة جديدة."
 }

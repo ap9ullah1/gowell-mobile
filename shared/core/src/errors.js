@@ -53,6 +53,7 @@ export const ERRORS = {
   bad_id: { status: [422], audience: ["portal"] },
   bad_image: { status: [422], audience: ["member", "portal"] },
   bad_index: { status: [422], audience: ["portal"] },
+  photo_plan_limit: { status: [403], audience: ["portal"], fields: ["limit"] },
   bad_method: { status: [422], audience: ["member"] },
   bad_page: { status: [422], audience: ["portal"] },
   bad_pay: { status: [422], audience: ["member"], fields: ["allowed"] },

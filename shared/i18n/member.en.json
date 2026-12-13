@@ -801,5 +801,7 @@
  "ncHourAgo": "{n} h ago",
  "ncDayAgo": "{n} d ago",
  "pgDelQ": "Delete this comment?",
- "pgDelReplies": "Its replies are removed too."
+ "pgDelReplies": "Its replies are removed too.",
+ "err_password_change_required": "Sign in on the website first to choose a new password.",
+ "err_temp_password_expired": "That temporary password has expired. Ask for a new one."
 }

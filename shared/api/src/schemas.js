@@ -19,7 +19,7 @@ export const Gym = z.object({
   offer: z.object({ pct: n, days: z.array(n) }).nullable(),
   loyalty: z.object({ visits: n, pct: n, period: z.enum(["week", "month"]) }).nullable(),
   womenHours: Window.nullable(),
-  facilities: z.array(z.string()), photos: z.array(z.string()),
+  facilities: z.array(z.string()), photos: z.array(z.string()), cover: z.string().optional(), photoLimit: z.number().optional(),
   phone: z.string().nullable().optional(),
   ahead: n, capacity: n, desc: L10n,
   status: z.enum(["active", "pending", "suspended"]),
